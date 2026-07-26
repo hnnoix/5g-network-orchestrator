@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Server, Radio, Smartphone, Zap, TrendingUp, Activity, Timer, Play, Square } from 'lucide-react'
 import { useNetwork } from '../context/NetworkContext'
+import ConnectionPopup from '../components/ConnectionPopup'
 
 // ─── Status colour palette ───────────────────────────────
 // gnb / ue: 'offline' | 'connecting' | 'online'
@@ -228,6 +229,9 @@ export default function DashboardPage() {
 
   return (
     <div className="p-6 space-y-5 animate-fade-in">
+      {/* ── Connection Status Popups ──────── */}
+      <ConnectionPopup />
+
 
       {/* ── Network Topology Card ─────────── */}
       <div

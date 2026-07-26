@@ -8,6 +8,13 @@ function normaliseStatus(raw) {
   return 'offline'
 }
 
+/* ─── Connection event regex patterns ──────────────────── */
+const NGAP_HANDSHAKE_REGEX = /\[NGAP\]\s+Received NGSetupResponse from AMF/
+const GNB_READY_REGEX = /\[PHY\]\s+Command line parameters for OAI UE:\s+-C\s+\d+\s+-r\s+\d+\s+--numerology\s+\d+\s+--ssb\s+\d+/
+const UE_GNB_CONNECTED_REGEX = /DU received confirmation of successful RRC Reconfiguration/
+const UE_EXITED_REGEX = /Remove UE/
+const GNB_EXITED_REGEX = /Returned from ITTI signal handler/
+
 const NetworkContext = createContext(null)
 
 export function NetworkProvider({ children }) {
@@ -18,6 +25,13 @@ export function NetworkProvider({ children }) {
   const [coreStatus, setCoreStatus] = useState('offline')
   const [gnbStatus, setGnbStatus] = useState('offline')
   const [ueStatus, setUeStatus]   = useState('offline')
+
+  // ── Connection state tracked via log matching ─────────
+  // These are the authoritative states that persist across page navigation.
+  // Values: 'disconnected' | 'handshake' | 'ready' | 'connected'
+  const [gnbConnectionState, setGnbConnectionState] = useState('disconnected')
+  // Values: 'disconnected' | 'connected'
+  const [ueConnectionState, setUeConnectionState] = useState('disconnected')
 
   // ── WS log stream – shared single connection ──────────
   const wsRef = useRef(null)
@@ -67,6 +81,25 @@ export function NetworkProvider({ children }) {
           const tputMatch = raw.match(/(?:DL|throughput)[:\s=]+([\d.]+)\s*(Mbps|kbps)/i)
           if (tputMatch) setThroughput(`${tputMatch[1]} ${tputMatch[2]}`)
 
+          // ── Connection event detection ─────────────────
+          // Disconnect events
+          if (GNB_EXITED_REGEX.test(raw)) {
+            setGnbConnectionState('disconnected')
+            setUeConnectionState('disconnected')
+          } else if (UE_EXITED_REGEX.test(raw)) {
+            setUeConnectionState('disconnected')
+          }
+          // Connect events
+          if (NGAP_HANDSHAKE_REGEX.test(raw)) {
+            setGnbConnectionState('handshake')
+          }
+          if (GNB_READY_REGEX.test(raw)) {
+            setGnbConnectionState('ready')
+          }
+          if (UE_GNB_CONNECTED_REGEX.test(raw)) {
+            setUeConnectionState('connected')
+          }
+
           // ── Parse into log entries ────────────────────
           const lines = raw.split('\n').filter(l => l.trim())
           const newEntries = lines.map(line => {
@@ -95,7 +128,28 @@ export function NetworkProvider({ children }) {
 
           setLogs(prev => {
             const combined = [...prev, ...newEntries]
-            return combined.length > MAX_LOGS ? combined.slice(combined.length - MAX_LOGS) : combined
+
+            // Per-tag retention: keep up to PER_TAG_LIMIT entries per tag
+            // so rare tags (NGAP, NR_RRC, NAS) don't get evicted by bulk PHY/SYS logs
+            if (combined.length > MAX_LOGS) {
+              const PER_TAG_LIMIT = 300
+              const buckets = {}
+              // Walk newest-first so we keep the most recent entries per tag
+              for (let i = combined.length - 1; i >= 0; i--) {
+                const entry = combined[i]
+                const t = entry.tag
+                if (!buckets[t]) buckets[t] = []
+                if (buckets[t].length < PER_TAG_LIMIT) {
+                  buckets[t].push(entry)
+                }
+              }
+              // Merge all buckets and sort by id to restore chronological order
+              const retained = Object.values(buckets).flat()
+              retained.sort((a, b) => a.id - b.id)
+              return retained
+            }
+
+            return combined
           })
         } catch (e) {
           console.error('WS parse error', e)
@@ -117,7 +171,8 @@ export function NetworkProvider({ children }) {
       logs, setLogs, rsrp, latency, throughput, 
       coreStatus, setCoreStatus,
       gnbStatus, setGnbStatus,
-      ueStatus, setUeStatus
+      ueStatus, setUeStatus,
+      gnbConnectionState, ueConnectionState
     }}>
       {children}
     </NetworkContext.Provider>
@@ -125,3 +180,4 @@ export function NetworkProvider({ children }) {
 }
 
 export const useNetwork = () => useContext(NetworkContext)
+

@@ -242,7 +242,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
           <img src="/logo.jpeg" alt="Hnnoix Logo" className="w-10 h-10 object-contain shrink-0 drop-shadow-sm" />
           <div className={`flex flex-col min-w-0 transition-opacity duration-300 ${collapsed ? 'opacity-0 lg:hidden' : 'opacity-100'}`}>
             <span className="tracking-tight font-semibold text-[20px] dark:text-white text-slate-900">
-              Hnnoix
+              HNNOIX
             </span>
             <span className="text-[10px] tracking-tight font-semibold text-slate-500 dark:text-slate-400 uppercase pl-1">
               5G Core
