@@ -1,3 +1,14 @@
+RUNNING GUIDE - 
+
+cd backend
+
+npm run start
+
+enter the password for sudo permissions, backend will start.
+
+in other terminal, start the frontend -> npm run dev
+
+
 # Hnnoix Hnnoix Core GUI 📡
 
 <p align="center">
