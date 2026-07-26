@@ -755,66 +755,24 @@ export default function SetupWizard() {
   }
 
   return (
-    <div
-      className="fixed inset-0 flex flex-col items-center overflow-y-auto overflow-x-hidden py-8 dark:bg-[#07080c] bg-slate-50 transition-colors"
-    >
-      {/* Glow orbs */}
-      <div className="wizard-orb" style={{ width: 600, height: 600, top: '50%', left: '50%', transform: 'translate(-50%, -65%)', background: 'radial-gradient(circle, rgba(124,106,255,0.08) 0%, transparent 70%)', animation: 'orbFloat 8s ease-in-out infinite' }} />
-      <div className="wizard-orb" style={{ width: 400, height: 400, bottom: '10%', left: '10%', background: 'radial-gradient(circle, rgba(0,232,92,0.05) 0%, transparent 70%)', animation: 'orbPulse 5s ease-in-out infinite' }} />
-      <div className="wizard-orb" style={{ width: 300, height: 300, top: '5%', right: '5%', background: 'radial-gradient(circle, rgba(0,148,255,0.06) 0%, transparent 70%)', animation: 'orbPulse 7s ease-in-out infinite reverse' }} />
-
-      {/* Particle network */}
-      <ParticleCanvas />
-
-      {/* Grid background */}
-      <div className="fixed inset-0 grid-bg opacity-30 pointer-events-none" style={{ zIndex: 1 }} />
-
-      {/* Top glow line */}
-      <div
-        className="fixed top-0 left-1/2 -translate-x-1/2 pointer-events-none"
-        style={{ width: 900, height: 1, zIndex: 2, boxShadow: '0 0 140px 50px rgba(124,106,255,0.15)' }}
-      />
-
+    <div className="fixed inset-0 flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 overflow-y-auto">
       {/* Card */}
-      <div
-        className="relative w-full mx-4 my-auto shrink-0 rounded-2xl p-8 md:p-10 overflow-hidden noise-overlay dark:bg-[rgba(12,13,22,0.9)] bg-white dark:border-[rgba(255,255,255,0.08)] border-slate-200"
-        style={{
-          maxWidth: 580,
-          zIndex: 10,
-          backdropFilter: 'blur(32px)',
-          WebkitBackdropFilter: 'blur(32px)',
-          boxShadow: '0 40px 100px rgba(0,0,0,0.1)',
-        }}
-      >
-        {/* Corner accents */}
-        <div className="absolute top-0 right-0 w-64 h-64 pointer-events-none" style={{ background: 'radial-gradient(circle at 100% 0%, rgba(124,106,255,0.1) 0%, transparent 65%)', borderRadius: '0 16px 0 0' }} />
-        <div className="absolute bottom-0 left-0 w-48 h-48 pointer-events-none" style={{ background: 'radial-gradient(circle at 0% 100%, rgba(0,232,92,0.06) 0%, transparent 65%)' }} />
-
+      <div className="relative w-full max-w-xl rounded-lg p-6 md:p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
         {/* Card header */}
-        <div className="flex items-center justify-between mb-8 relative z-10">
+        <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <div
-              className="w-2 h-2 rounded-full"
-              style={{ background: 'var(--neon)', boxShadow: '0 0 8px var(--neon)', animation: 'pulse 2s ease-in-out infinite' }}
-            />
-            <span className="font-mono text-xs font-bold tracking-widest uppercase" style={{ color: 'rgba(255,255,255,0.25)', letterSpacing: '0.16em' }}>
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               HNNOIX SETUP
             </span>
           </div>
-          <span
-            className="font-mono text-xs px-3 py-1.5 rounded-lg font-semibold"
-            style={{
-              background: 'rgba(124,106,255,0.1)',
-              border: '1px solid rgba(124,106,255,0.25)',
-              color: '#a09aff',
-            }}
-          >
+          <span className="font-mono text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">
             {stepLabel[step]}
           </span>
         </div>
 
         {/* Step content */}
-        <div className="relative z-10">
+        <div>
           {step === STEP.WELCOME && <WelcomeStep onBegin={() => setStep(STEP.CLONE)} />}
           {step === STEP.CLONE   && <CloneStep   onProceed={() => setStep(STEP.BUILD)} />}
           {step === STEP.BUILD   && <BuildStep   onLaunch={() => navigate('/dashboard', { replace: true })} />}
@@ -822,13 +780,10 @@ export default function SetupWizard() {
       </div>
 
       {/* Footer */}
-      <p
-        className="relative mt-5 mb-4 shrink-0 font-mono text-[11px] text-center"
-        style={{ color: 'rgba(255,255,255,0.12)', zIndex: 10 }}
-      >
+      <p className="mt-4 text-xs font-mono text-slate-400">
         Hnnoix 5G Network Orchestrator &nbsp;·&nbsp; System Initialization v1.0
         {DEV_MOCK && (
-          <span className="ml-2 px-1.5 py-0.5 rounded text-amber-500" style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)' }}>
+          <span className="ml-2 px-1.5 py-0.5 rounded text-amber-600 bg-amber-50 dark:bg-amber-900/30">
             MOCK MODE
           </span>
         )}

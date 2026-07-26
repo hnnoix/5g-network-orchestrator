@@ -1,94 +1,53 @@
 import { useState } from 'react'
 import { Settings, Monitor, Bell, Info, ChevronRight } from 'lucide-react'
-import { useNetwork } from '../context/NetworkContext'
 import { useTheme } from '../context/ThemeContext'
 
-// ─── Premium Toggle Switch ────────────────────────────────
-function Toggle({ label, description, checked, onChange, accentColor = '#00e85c' }) {
+function Toggle({ label, description, checked, onChange }) {
   return (
     <div
-      className="flex items-center justify-between py-3.5 cursor-pointer group transition-all duration-200"
-      style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+      className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800/60 last:border-0 cursor-pointer"
       onClick={() => onChange(!checked)}
     >
       <div className="flex-1 min-w-0 pr-4">
-        <div className="text-[13.5px] tracking-tight font-semibold text-[#171717] dark:text-[#EDEDED] transition-colors">{label}</div>
+        <div className="text-xs font-semibold text-slate-900 dark:text-white">{label}</div>
         {description && (
-          <div className="text-[11.5px] text-[#666666] dark:text-[#A1A1AA] font-semibold mt-0.5 transition-colors">{description}</div>
+          <div className="text-xs text-slate-500 mt-0.5">{description}</div>
         )}
       </div>
-      {/* Premium toggle */}
-      <div
-        className="relative shrink-0 transition-all duration-300"
-        style={{
-          width: '44px',
-          height: '24px',
-          borderRadius: '99px',
-          background: checked
-            ? `linear-gradient(90deg, ${accentColor}30, ${accentColor}50)`
-            : 'rgba(30,35,52,0.8)',
-          border: `1px solid ${checked ? `${accentColor}55` : 'rgba(255,255,255,0.08)'}`,
-          boxShadow: checked ? `0 0 14px ${accentColor}30` : 'none',
-        }}
-      >
-        <div
-          className="absolute transition-all duration-300"
-          style={{
-            width: '18px',
-            height: '18px',
-            borderRadius: '50%',
-            top: '2px',
-            left: checked ? '22px' : '2px',
-            background: checked ? accentColor : '#475569',
-            boxShadow: checked ? `0 2px 8px ${accentColor}55` : '0 1px 4px rgba(0,0,0,0.5)',
-          }}
-        />
-      </div>
-    </div>
-  )
-}
 
-// ─── Premium Section Card ────────────────────────────────
-function SettingSection({ icon: Icon, title, accentColor, children }) {
-  return (
-    <div
-      className="rounded-2xl overflow-hidden bg-[#FFFFFF] border border-black/5 shadow-[0_2px_10px_rgba(0,0,0,0.04)] dark:bg-[#111111] dark:border-white/10 dark:shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-colors"
-    >
-      {/* Header */}
-      <div
-        className="flex items-center gap-3 px-5 py-4 relative bg-black/5 dark:bg-white/5 border-b border-black/5 dark:border-white/10"
+      <button
+        type="button"
+        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${
+          checked ? 'bg-slate-900 dark:bg-slate-100' : 'bg-slate-200 dark:bg-slate-800'
+        }`}
       >
-        {/* Accent left border */}
-        <div
-          className="absolute left-0 top-0 bottom-0 w-0.5"
-          style={{ background: `linear-gradient(180deg, ${accentColor} 0%, ${accentColor}44 100%)` }}
-        />
-        <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: `${accentColor}14`, border: `1px solid ${accentColor}28` }}
-        >
-          <Icon className="w-4 h-4" style={{ color: accentColor }} />
-        </div>
         <span
-        className="text-[13.5px] tracking-tight font-semibold text-[#171717] dark:text-[#EDEDED]"
-      >
-        {title}
-      </span>
-      </div>
-      {/* Content */}
-      <div className="px-5 pb-1">
-        {children}
-      </div>
+          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white dark:bg-slate-900 shadow transition duration-200 ease-in-out mt-0.5 ml-0.5 ${
+            checked ? 'translate-x-4' : 'translate-x-0'
+          }`}
+        />
+      </button>
     </div>
   )
 }
 
-// ─── Info row ─────────────────────────────────────────────
-function InfoRow({ label, value, valueColor }) {
+function SettingSection({ icon: Icon, title, children }) {
   return (
-    <div className="flex items-center justify-between py-2.5 border-b border-black/5 dark:border-white/5">
-      <span className="text-[12.5px] text-[#666666] dark:text-[#A1A1AA] font-mono font-semibold tracking-tight">{label}</span>
-      <span className="text-[12.5px] font-mono font-semibold" style={{ color: valueColor || 'inherit' }}>{value}</span>
+    <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="flex items-center gap-2.5 px-4 py-3 bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+        <Icon className="w-4 h-4 text-slate-500" />
+        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{title}</span>
+      </div>
+      <div className="px-4 py-1">{children}</div>
+    </div>
+  )
+}
+
+function InfoRow({ label, value }) {
+  return (
+    <div className="flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-800/60 last:border-0 text-xs">
+      <span className="text-slate-500 font-mono">{label}</span>
+      <span className="font-mono font-medium text-slate-800 dark:text-slate-200">{value}</span>
     </div>
   )
 }
@@ -98,92 +57,75 @@ export default function SettingsPage() {
   const [notifications, setNotifications] = useState(true)
 
   return (
-    <div className="p-6 space-y-5 animate-fade-in max-w-2xl mx-auto">
-
-      {/* ── Premium Page header ─────────────────── */}
+    <div className="p-6 space-y-4 max-w-xl mx-auto">
+      {/* Page header */}
       <div className="flex items-center gap-3 mb-2">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center bg-black/5 dark:bg-white/10 border border-black/5 dark:border-white/10"
-        >
-          <Settings className="w-5 h-5 text-[#666666] dark:text-[#A1A1AA]" />
+        <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700">
+          <Settings className="w-4 h-4 text-slate-600 dark:text-slate-400" />
         </div>
         <div>
-        <h2
-          className="text-[20px] tracking-tight font-semibold text-[#171717] dark:text-[#EDEDED] leading-tight"
-        >
-          Settings
-        </h2>
-        <p className="text-[12.5px] text-[#666666] dark:text-[#A1A1AA] font-semibold">Application preferences & display options</p>
-      </div>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white leading-none">
+            Settings
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">Application preferences & theme</p>
+        </div>
       </div>
 
-      {/* ── Display Section ─────────────────────── */}
+      {/* Display Section */}
       <SettingSection icon={Monitor} title="Appearance">
         <Toggle 
           label="Dark Mode" 
-          description="Use deep space theme" 
+          description="Switch between light and dark themes" 
           checked={darkMode}
           onChange={setDarkMode}
-          accentColor="#7c6aff" 
         />
         <Toggle 
           label="Animations" 
-          description="Enable glow and flow effects" 
+          description="Enable UI transitions" 
           checked={true}
           onChange={() => {}}
         />
       </SettingSection>
 
-      {/* ── Notifications Section ───────────────── */}
+      {/* Notifications Section */}
       <SettingSection icon={Bell} title="Alerts & Notifications">
         <Toggle 
           label="System Alerts" 
           description="Notify on critical failures" 
           checked={notifications}
           onChange={setNotifications}
-          accentColor="#ff4d6d" 
         />
       </SettingSection>
 
-      {/* ── About Section ───────────────────────── */}
-      <div
-        className="rounded-2xl overflow-hidden bg-[#FFFFFF] border border-black/5 shadow-[0_2px_10px_rgba(0,0,0,0.04)] dark:bg-[#111111] dark:border-white/10 dark:shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-colors"
-      >
-        <div
-          className="flex items-center gap-3 px-5 py-4 relative bg-black/5 dark:bg-white/5 border-b border-black/5 dark:border-white/10"
-        >
-          <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-[#666666] dark:bg-[#A1A1AA]" />
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-black/5 dark:bg-white/10 border border-black/5 dark:border-white/10">
-            <Info className="w-4 h-4 text-[#666666] dark:text-[#A1A1AA]" />
+      {/* About Section */}
+      <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-2.5">
+            <Info className="w-4 h-4 text-slate-500" />
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">About</span>
           </div>
-          <span className="text-[13px] tracking-tight font-semibold text-[#171717] dark:text-[#EDEDED]">About</span>
-
-          {/* Version badge */}
-          <span
-            className="ml-auto text-[10px] font-semibold tracking-tight px-2.5 py-1 rounded-md bg-[#60A5FA]/10 text-[#60A5FA] border border-[#60A5FA]/20"
-          >
+          <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
             v0.1.0-alpha
           </span>
         </div>
 
-        <div className="px-5 py-1">
-          <InfoRow label="App Version"      value="0.1.0-alpha"           valueColor="#a09aff" />
-          <InfoRow label="Framework"        value="React 18 + Vite 5"     />
-          <InfoRow label="Styling"          value="Tailwind CSS v3"        />
-          <InfoRow label="Backend Target"   value="FastAPI / Express"      />
-          <InfoRow label="5G Stack"         value="Hnnoix gNB + Hnnoix Core"  />
-          <InfoRow label="Mode"             value="LIVE (Connected)"       valueColor="#00e85c" />
+        <div className="px-4 py-1">
+          <InfoRow label="App Version"      value="0.1.0-alpha" />
+          <InfoRow label="Framework"        value="React 18 + Vite 5" />
+          <InfoRow label="Styling"          value="Tailwind CSS v3" />
+          <InfoRow label="Backend Target"   value="FastAPI / Express" />
+          <InfoRow label="5G Stack"         value="Hnnoix gNB + Core" />
+          <InfoRow label="Mode"             value="LIVE" />
         </div>
 
-        {/* View Docs link */}
-        <div className="px-5 pb-4 pt-2">
+        <div className="p-3 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800">
           <a
             href="https://github.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between w-full px-4 py-3 rounded-xl transition-all duration-200 bg-transparent border border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5 text-[#171717] dark:text-[#EDEDED]"
+            className="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
           >
-            <span className="text-[12px] font-semibold tracking-tight">View Documentation</span>
+            <span>View Documentation</span>
             <ChevronRight className="w-4 h-4" />
           </a>
         </div>

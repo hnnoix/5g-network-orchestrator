@@ -3,27 +3,19 @@ import { Server, Radio, Smartphone, Zap, TrendingUp, Activity, Timer, Play, Squa
 import { useNetwork } from '../context/NetworkContext'
 import ConnectionPopup from '../components/ConnectionPopup'
 
-// ─── Status colour palette ───────────────────────────────
-// gnb / ue: 'offline' | 'connecting' | 'online'
-// core:     'offline' | 'online'
-const STATUS_COLOR = {
-  online:     { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_12px_rgba(16,185,129,0.35)] dark:shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', accent: '#10b981', glow: 'rgba(16,185,129,0.4)' },
-  connecting: { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_12px_rgba(245,158,11,0.35)] dark:shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10', border: 'border-amber-500/20', accent: '#f59e0b', glow: 'rgba(245,158,11,0.4)' },
-  offline:    { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_12px_rgba(244,63,94,0.35)] dark:shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10', border: 'border-rose-500/20', accent: '#f43f5e', glow: 'rgba(244,63,94,0.4)' },
+// ─── Status palette ──────────────────────────────────
+const STATUS_BADGE = {
+  online:     { dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20' },
+  connecting: { dot: 'bg-amber-500',   text: 'text-amber-700 dark:text-amber-400',   bg: 'bg-amber-500/10 border-amber-500/20' },
+  offline:    { dot: 'bg-slate-400',   text: 'text-slate-600 dark:text-slate-400',   bg: 'bg-slate-500/10 border-slate-500/20' },
 }
 
-/* ─── Animated topology link ─────────────────────────── */
-function FlowLink({ label, color = '#7c6aff' }) {
+/* ─── Link connector ────────────────────────────────── */
+function FlowLink({ label }) {
   return (
-    <div className="flex flex-col items-center gap-2 shrink-0">
-      <div className="relative flex items-center w-12 sm:w-[88px]">
-        <div className="w-full" style={{ height: '2px', background: `linear-gradient(90deg, ${color}22, ${color}66, ${color}22)`, borderRadius: '1px' }} />
-        <div className="flow-dot" style={{ background: color, boxShadow: `0 0 10px 3px ${color}66` }} />
-      </div>
-      <span
-        className="hidden sm:inline-block text-[9px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full"
-        style={{ color: `${color}99`, background: `${color}0d`, border: `1px solid ${color}22`, letterSpacing: '0.1em' }}
-      >
+    <div className="flex flex-col items-center gap-1 shrink-0">
+      <div className="w-12 sm:w-20 h-0.5 bg-slate-300 dark:bg-slate-700 rounded" />
+      <span className="hidden sm:inline-block text-[10px] font-mono text-slate-500 uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
         {label}
       </span>
     </div>
@@ -31,75 +23,54 @@ function FlowLink({ label, color = '#7c6aff' }) {
 }
 
 /* ─── Node card + inline controls ────────────────────── */
-function TopologyNode({ icon: Icon, label, subtitle, status, accentColor, glowColor, nodeKey, onAction, showControls }) {
-  const sc = STATUS_COLOR[status] ?? STATUS_COLOR.offline
+function TopologyNode({ icon: Icon, label, subtitle, status, nodeKey, onAction, showControls }) {
+  const sb = STATUS_BADGE[status] ?? STATUS_BADGE.offline
   const alive = status === 'online'
   const connecting = status === 'connecting'
 
   return (
     <div className="flex flex-col items-center gap-2">
-      {/* Node card */}
-      <div
-        className="flex flex-col items-center gap-3 p-5 rounded-xl transition-all duration-300 relative overflow-hidden bg-gradient-to-b from-white to-slate-50 border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-none dark:bg-slate-900 dark:border-slate-800 dark:shadow-xl hover:-translate-y-1"
-        style={{
-          boxShadow: `0 0 20px ${sc.glow}`,
-          minWidth: '130px',
-        }}
-      >
-        <div className="absolute inset-0 pointer-events-none rounded-2xl"
-          style={{ background: `radial-gradient(ellipse 80% 60% at 50% 0%, ${sc.accent}0d 0%, transparent 70%)` }} />
-
-        <div className="relative z-10">
-          <div
-            className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-500 ${alive ? 'node-pulse' : ''}`}
-            style={{
-              background: `radial-gradient(circle at 30% 30%, ${sc.accent}2a 0%, ${sc.accent}0f 100%)`,
-              border: `1px solid ${sc.accent}40`,
-            }}
-          >
-            <Icon className="w-6 h-6 transition-all" style={{ color: sc.accent }} />
+      <div className="flex flex-col items-center gap-3 p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 min-w-[140px] text-center">
+        <div className="relative">
+          <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700">
+            <Icon className="w-6 h-6 text-slate-700 dark:text-slate-200" />
           </div>
           {alive && (
-            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full border-2"
-              style={{ background: 'var(--neon)', borderColor: '#07080c', boxShadow: '0 0 10px rgba(0,232,92,0.8)', animation: 'pulse 2s ease-in-out infinite' }} />
+            <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
           )}
           {connecting && (
-            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full border-2"
-              style={{ background: '#f59e0b', borderColor: '#07080c', boxShadow: '0 0 10px rgba(245,158,11,0.8)', animation: 'pulse 1s ease-in-out infinite' }} />
+            <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 border-2 border-white dark:border-slate-900 animate-pulse" />
           )}
         </div>
 
-        <div className="text-center z-10 relative">
-          <div className="text-[13px] tracking-tight font-semibold transition-colors text-slate-900 dark:text-white">
+        <div>
+          <div className="text-xs font-semibold text-slate-900 dark:text-white">
             {label}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 truncate max-w-[120px] font-semibold transition-colors">{subtitle}</div>
-          <div
-            className={`mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest ${sc.bg} ${sc.label} border ${sc.border}`}
-          >
-            <span className="relative flex h-1.5 w-1.5">
-              {alive || connecting ? <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${sc.dot}`}></span> : null}
-              <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${sc.dot} ${sc.shadow}`}></span>
-            </span>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 truncate max-w-[120px]">
+            {subtitle}
+          </div>
+          <div className={`mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-medium uppercase border ${sb.bg} ${sb.text}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${sb.dot}`} />
             {status}
           </div>
         </div>
       </div>
 
-      {/* Inline controls (gNB & UE only) */}
+      {/* Inline controls */}
       {showControls && onAction && (
-        <div className="flex gap-1.5">
+        <div className="flex gap-1">
           <button
             onClick={() => onAction(nodeKey, 'start')}
             disabled={status === 'online' || status === 'connecting'}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold disabled:opacity-40 transition-all duration-200 bg-slate-900 text-white hover:bg-black dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+            className="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-40 transition-colors"
           >
             <Play className="w-3 h-3" /> Start
           </button>
           <button
             onClick={() => onAction(nodeKey, 'stop')}
             disabled={status === 'offline'}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold disabled:opacity-40 transition-all duration-200 bg-transparent border border-slate-200 text-slate-900 hover:bg-slate-100 dark:border-slate-800 dark:text-white dark:hover:bg-slate-800"
+            className="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 border border-slate-200 dark:border-slate-700 transition-colors"
           >
             <Square className="w-3 h-3" /> Stop
           </button>
@@ -110,45 +81,33 @@ function TopologyNode({ icon: Icon, label, subtitle, status, accentColor, glowCo
 }
 
 /* ─── KPI stat card ──────────────────────────────────── */
-function KpiCard({ icon: Icon, label, value, unit, accentColor, glowColor, trend }) {
+function KpiCard({ icon: Icon, label, value, unit, trend }) {
   const displayValue = value !== null ? String(value) : '—'
   return (
-    <div className="p-5 group cursor-default transition-all duration-300 hover:-translate-y-1 hover:scale-[1.01] rounded-xl relative overflow-hidden bg-white border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-md dark:bg-slate-900 dark:border-slate-800 dark:shadow-xl dark:hover:shadow-2xl">
-      <div className="absolute top-0 left-0 right-0 h-0.5"
-        style={{ background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)` }} />
-
-      <div className="flex items-start justify-between mb-4">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center relative"
-          style={{ background: `${accentColor}12`, border: `1px solid ${accentColor}28`, boxShadow: `0 0 20px ${accentColor}12` }}>
-          <Icon className="w-5 h-5" style={{ color: accentColor }} />
+    <div className="p-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between mb-3">
+        <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700">
+          <Icon className="w-4 h-4 text-slate-700 dark:text-slate-300" />
         </div>
-        <div className="flex items-center gap-1 text-[10px] font-mono px-2 py-1 rounded-lg"
-          style={{ color: '#64748b', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}>
-          <TrendingUp className="w-2.5 h-2.5" />
+        <div className="flex items-center gap-1 text-[11px] font-mono text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-800">
+          <TrendingUp className="w-3 h-3" />
           {trend}
         </div>
       </div>
 
       <div className="flex items-baseline gap-1">
-        <div className="text-[30px] font-extrabold font-mono tabular-nums leading-none text-slate-800 dark:text-white"
-          style={{ letterSpacing: '-0.02em', fontFamily: "'JetBrains Mono', monospace" }}>
+        <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
           {displayValue}
         </div>
         {unit && value !== null && (
-          <span className="text-[13px] font-mono font-semibold" style={{ color: accentColor + 'aa' }}>{unit}</span>
+          <span className="text-xs font-mono text-slate-500">{unit}</span>
         )}
       </div>
-      <div className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-2 font-semibold tracking-wide">{label}</div>
-
-      <div className="absolute bottom-0 left-0 right-0 h-px rounded-b-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ background: `linear-gradient(90deg, transparent, ${accentColor}55, transparent)` }} />
+      <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">{label}</div>
     </div>
   )
 }
 
-// ─── Map raw backend status to UI 3-state ──────────────
-// Backend returns 'running' / 'stopped' / 'starting' etc.
-// We normalise to: 'online' | 'connecting' | 'offline'
 function normaliseStatus(raw) {
   if (!raw) return 'offline'
   const s = String(raw).toLowerCase()
@@ -173,7 +132,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchStatus()
-    // Polling removed: WebSockets now automatically stream status updates!
   }, [])
 
   const handleAction = async (node, action) => {
@@ -187,7 +145,6 @@ export default function DashboardPage() {
     
     try {
       await fetch(`/api/binary/${node}/${action}`)
-      // For core, since there is no status polling endpoint yet, we set it manually after successful fetch
       if (node === 'core') {
         setCoreStatus(action === 'start' ? 'online' : 'offline')
       }
@@ -203,17 +160,13 @@ export default function DashboardPage() {
       label: 'Signal Quality (RSRP)',
       value: rsrp,
       unit: 'dBm',
-      accentColor: '#00e85c',
-      glowColor: 'rgba(0,232,92,0.15)',
-      trend: rsrp !== null ? (rsrp > -90 ? '▲ Good' : rsrp > -105 ? '◆ Fair' : '▼ Poor') : 'N/A',
+      trend: rsrp !== null ? (rsrp > -90 ? 'Good' : rsrp > -105 ? 'Fair' : 'Poor') : 'N/A',
     },
     {
       icon: TrendingUp,
       label: 'Data Throughput',
       value: throughput,
       unit: null,
-      accentColor: '#0094ff',
-      glowColor: 'rgba(0,148,255,0.15)',
       trend: throughput ? 'LIVE' : 'N/A',
     },
     {
@@ -221,65 +174,55 @@ export default function DashboardPage() {
       label: 'Round-Trip Latency',
       value: latency,
       unit: 'ms',
-      accentColor: '#7c6aff',
-      glowColor: 'rgba(124,106,255,0.15)',
-      trend: latency !== null ? (latency < 30 ? '▲ Low' : latency < 80 ? '◆ Mid' : '▼ High') : 'N/A',
+      trend: latency !== null ? (latency < 30 ? 'Low' : latency < 80 ? 'Mid' : 'High') : 'N/A',
     },
   ]
 
   return (
-    <div className="p-6 space-y-5 animate-fade-in">
+    <div className="p-6 space-y-6">
       {/* ── Connection Status Popups ──────── */}
       <ConnectionPopup />
 
-
       {/* ── Network Topology Card ─────────── */}
-      <div
-        className="rounded-xl p-6 relative overflow-hidden bg-white border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-slate-900 dark:border-slate-800 dark:shadow-xl transition-all duration-300"
-      >
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 110%, rgba(124,106,255,0.07) 0%, transparent 70%)' }} />
-        <div className="absolute inset-0 grid-bg-dense opacity-40 pointer-events-none" />
-
+      <div className="rounded-lg p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-7 relative z-10">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{ background: 'rgba(0,232,92,0.1)', border: '1px solid rgba(0,232,92,0.22)', boxShadow: '0 0 16px rgba(0,232,92,0.15)' }}>
-            <Zap style={{ color: 'var(--neon)', width: '18px', height: '18px' }} />
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700">
+              <Zap className="w-4 h-4 text-slate-700 dark:text-slate-300" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Network Topology
+              </h2>
+              <p className="text-xs text-slate-500 font-mono">Loopback / RF-SIM mode</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-[15px] tracking-tight font-semibold text-slate-900 dark:text-white transition-colors">
-              Network Topology
-            </h2>
-            <p className="text-[11.5px] text-slate-500 dark:text-slate-400 font-mono font-semibold transition-colors">Loopback / RF-SIM mode</p>
-          </div>
-          <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors">
-            <span className="relative flex h-1.5 w-1.5">
-              {anyOnline && <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-500"></span>}
-              <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${anyOnline ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-slate-400'}`}></span>
-            </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono transition-colors">
-              {anyOnline ? 'System Active' : 'All Systems Offline'}
+
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs font-mono">
+            <span className={`w-2 h-2 rounded-full ${anyOnline ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+            <span className="text-slate-600 dark:text-slate-400">
+              {anyOnline ? 'System Active' : 'Offline'}
             </span>
           </div>
         </div>
 
-        {/* Topology diagram – controls sit beneath each node */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-3 flex-wrap py-4 relative z-10">
+        {/* Topology diagram */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 py-2">
           {/* Core */}
           <TopologyNode
             icon={Server}
             label="Hnnoix Core"
             subtitle="127.0.0.5:38412"
             status={coreStatus}
-            accentColor="#fb923c"
-            glowColor="rgba(251,146,60,0.12)"
             nodeKey="core"
             onAction={handleAction}
             showControls={true}
           />
 
-          <div className="rotate-90 sm:rotate-0 my-2 sm:my-0"><FlowLink label="N2 / NGAP" color="#fb923c" /></div>
+          <div className="rotate-90 sm:rotate-0 my-1 sm:my-0">
+            <FlowLink label="N2 / NGAP" />
+          </div>
 
           {/* gNB */}
           <TopologyNode
@@ -287,14 +230,14 @@ export default function DashboardPage() {
             label="Hnnoix gNB"
             subtitle="NR-ARFCN 641272"
             status={gnbStatus}
-            accentColor="#0094ff"
-            glowColor="rgba(0,148,255,0.12)"
             nodeKey="gnb"
             onAction={handleAction}
             showControls={true}
           />
 
-          <div className="rotate-90 sm:rotate-0 my-2 sm:my-0"><FlowLink label="Uu / RF-SIM" color="#0094ff" /></div>
+          <div className="rotate-90 sm:rotate-0 my-1 sm:my-0">
+            <FlowLink label="Uu / RF-SIM" />
+          </div>
 
           {/* nrUE */}
           <TopologyNode
@@ -302,8 +245,6 @@ export default function DashboardPage() {
             label="nrUE Handset"
             subtitle="IMSI 001010000000001"
             status={ueStatus}
-            accentColor="#a78bfa"
-            glowColor="rgba(167,139,250,0.12)"
             nodeKey="ue"
             onAction={handleAction}
             showControls={true}
