@@ -31,6 +31,7 @@ async function startGNB() {
 			"--rfsim",
 			"--gNBs.[0].min_rxtxtime",
 			"3",
+			// "--log_config.ASN1_debug"
 		],
 
 	);
@@ -160,6 +161,7 @@ async function startUE() {
 			"--ssb", "516",
 			"-r", "106",
 			"--rfsim",
+			// "--log_config.ASN1_debug"
 		],
 	);
 
@@ -214,7 +216,7 @@ async function startUE() {
 
 	child.on("error", (err) => {
 
-		console.error("UE ERR:" ,err.message);
+		console.error("UE ERR:", err.message);
 
 		processes.ue = null;
 		status.ue = "stopped";
