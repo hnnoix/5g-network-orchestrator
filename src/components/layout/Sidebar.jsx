@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Activity,
   Wifi,
+  Radar,
 } from 'lucide-react'
 
 const primaryNav = [
@@ -45,6 +46,15 @@ const primaryNav = [
 ]
 
 const moduleNav = [
+  {
+    href: 'http://localhost:5000',
+    label: 'Radar',
+    icon: Radar,
+    description: 'Radar monitoring',
+    color: 'text-cyan-400',
+    accent: '#22d3ee',
+    glow: 'rgba(34,211,238,0.25)',
+  },
   /*
   // Hidden for demo
   {
@@ -147,46 +157,31 @@ function NavSection({ items, collapsed, label }) {
       )}
       {collapsed && label && <div className="h-3" />}
       <ul className="space-y-0.5 px-2">
-        {items.map(({ to, label: itemLabel, icon: Icon, description, color, accent, glow }) => (
-          <li key={to}>
-            <NavLink
-              to={to}
-              end
-              data-accent={accent}
-              className={({ isActive }) =>
-                `sidebar-link flex items-center gap-3 px-2.5 py-2.5 rounded-lg
-                 transition-all duration-150 group relative
-                 ${isActive
-                   ? 'bg-slate-100 dark:bg-slate-800'
-                   : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                 }`
-              }
-              title={collapsed ? itemLabel : undefined}
-            >
-              {({ isActive }) => (
-                <>
+        {items.map(({ to, href, label: itemLabel, icon: Icon, description, color, accent, glow }) => {
+          const key = to || href
+
+          /* ── External link (opens in new tab) ── */
+          if (href) {
+            return (
+              <li key={key}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sidebar-link flex items-center gap-3 px-2.5 py-2.5 rounded-lg
+                             transition-all duration-150 group relative
+                             hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                  title={collapsed ? itemLabel : undefined}
+                >
                   <Icon
-                    className={`shrink-0 transition-colors duration-200 ${isActive ? color : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'}`}
+                    className="shrink-0 transition-colors duration-200 text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white"
                     style={{ width: '18px', height: '18px' }}
                   />
                   {!collapsed && (
-                    <span className={`text-[13px] tracking-tight font-semibold transition-colors duration-200
-                          ${isActive 
-                            ? 'text-slate-900 dark:text-white' 
-                            : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
+                    <span className="text-[13px] tracking-tight font-semibold transition-colors duration-200
+                                     text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white">
                       {itemLabel}
                     </span>
-                  )}
-
-                  {/* Active glow dot */}
-                  {isActive && !collapsed && (
-                    <span
-                      className="ml-auto w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{
-                        background: accent,
-                        boxShadow: `0 0 8px 2px ${glow}`,
-                      }}
-                    />
                   )}
 
                   {/* Collapsed tooltip */}
@@ -201,11 +196,72 @@ function NavSection({ items, collapsed, label }) {
                       <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">{description}</div>
                     </div>
                   )}
-                </>
-              )}
-            </NavLink>
-          </li>
-        ))}
+                </a>
+              </li>
+            )
+          }
+
+          /* ── Internal route (React Router) ── */
+          return (
+            <li key={key}>
+              <NavLink
+                to={to}
+                end
+                data-accent={accent}
+                className={({ isActive }) =>
+                  `sidebar-link flex items-center gap-3 px-2.5 py-2.5 rounded-lg
+                   transition-all duration-150 group relative
+                   ${isActive
+                     ? 'bg-slate-100 dark:bg-slate-800'
+                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                   }`
+                }
+                title={collapsed ? itemLabel : undefined}
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`shrink-0 transition-colors duration-200 ${isActive ? color : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'}`}
+                      style={{ width: '18px', height: '18px' }}
+                    />
+                    {!collapsed && (
+                      <span className={`text-[13px] tracking-tight font-semibold transition-colors duration-200
+                            ${isActive 
+                              ? 'text-slate-900 dark:text-white' 
+                              : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
+                        {itemLabel}
+                      </span>
+                    )}
+
+                    {/* Active glow dot */}
+                    {isActive && !collapsed && (
+                      <span
+                        className="ml-auto w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{
+                          background: accent,
+                          boxShadow: `0 0 8px 2px ${glow}`,
+                        }}
+                      />
+                    )}
+
+                    {/* Collapsed tooltip */}
+                    {collapsed && (
+                      <div
+                        className="tooltip-arrow absolute left-full ml-3 px-3 py-2 rounded-lg
+                                    text-xs whitespace-nowrap opacity-0 group-hover:opacity-100
+                                    pointer-events-none transition-all duration-150 z-50
+                                    border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl"
+                      >
+                        <div className="tracking-tight font-semibold text-slate-900 dark:text-white text-[13px]">{itemLabel}</div>
+                        <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">{description}</div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

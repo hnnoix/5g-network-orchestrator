@@ -31,7 +31,7 @@ async function startGNB() {
 			"--rfsim",
 			"--gNBs.[0].min_rxtxtime",
 			"3",
-			// "--log_config.ASN1_debug"
+			"--log_config.ASN1_debug"
 		],
 
 	);

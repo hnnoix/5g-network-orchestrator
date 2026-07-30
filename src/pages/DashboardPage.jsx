@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Server, Radio, Smartphone, Zap, TrendingUp, Activity, Timer, Play, Square } from 'lucide-react'
 import { useNetwork } from '../context/NetworkContext'
-import ConnectionPopup from '../components/ConnectionPopup'
+import ConnectionStatusPanel from '../components/ConnectionPopup'
 
 // ─── Status colour palette ───────────────────────────────
 // gnb / ue: 'offline' | 'connecting' | 'online'
@@ -228,92 +228,99 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="p-6 space-y-5 animate-fade-in">
-      {/* ── Connection Status Popups ──────── */}
-      <ConnectionPopup />
+    <div className="p-6 animate-fade-in">
+      {/* ── Two-column layout: Main content + Connection Status ── */}
+      <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-5">
+        {/* ── Left column: Topology + KPIs ──── */}
+        <div className="space-y-5">
+          {/* ── Network Topology Card ─────────── */}
+          <div
+            className="rounded-xl p-6 relative overflow-hidden bg-white border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-slate-900 dark:border-slate-800 dark:shadow-xl transition-all duration-300"
+          >
+            <div className="absolute inset-0 pointer-events-none"
+              style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 110%, rgba(124,106,255,0.07) 0%, transparent 70%)' }} />
+            <div className="absolute inset-0 grid-bg-dense opacity-40 pointer-events-none" />
 
+            {/* Header */}
+            <div className="flex items-center gap-3 mb-7 relative z-10">
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center"
+                style={{ background: 'rgba(0,232,92,0.1)', border: '1px solid rgba(0,232,92,0.22)', boxShadow: '0 0 16px rgba(0,232,92,0.15)' }}>
+                <Zap style={{ color: 'var(--neon)', width: '18px', height: '18px' }} />
+              </div>
+              <div>
+                <h2 className="text-[15px] tracking-tight font-semibold text-slate-900 dark:text-white transition-colors">
+                  Network Topology
+                </h2>
+                <p className="text-[11.5px] text-slate-500 dark:text-slate-400 font-mono font-semibold transition-colors">Loopback / RF-SIM mode</p>
+              </div>
+              <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors">
+                <span className="relative flex h-1.5 w-1.5">
+                  {anyOnline && <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-500"></span>}
+                  <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${anyOnline ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-slate-400'}`}></span>
+                </span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono transition-colors">
+                  {anyOnline ? 'System Active' : 'All Systems Offline'}
+                </span>
+              </div>
+            </div>
 
-      {/* ── Network Topology Card ─────────── */}
-      <div
-        className="rounded-xl p-6 relative overflow-hidden bg-white border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-slate-900 dark:border-slate-800 dark:shadow-xl transition-all duration-300"
-      >
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 110%, rgba(124,106,255,0.07) 0%, transparent 70%)' }} />
-        <div className="absolute inset-0 grid-bg-dense opacity-40 pointer-events-none" />
+            {/* Topology diagram – controls sit beneath each node */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-3 flex-wrap py-4 relative z-10">
+              {/* Core */}
+              <TopologyNode
+                icon={Server}
+                label="Hnnoix Core"
+                subtitle="127.0.0.5:38412"
+                status={coreStatus}
+                accentColor="#fb923c"
+                glowColor="rgba(251,146,60,0.12)"
+                nodeKey="core"
+                onAction={handleAction}
+                showControls={true}
+              />
 
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-7 relative z-10">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{ background: 'rgba(0,232,92,0.1)', border: '1px solid rgba(0,232,92,0.22)', boxShadow: '0 0 16px rgba(0,232,92,0.15)' }}>
-            <Zap style={{ color: 'var(--neon)', width: '18px', height: '18px' }} />
+              <div className="rotate-90 sm:rotate-0 my-2 sm:my-0"><FlowLink label="N2 / NGAP" color="#fb923c" /></div>
+
+              {/* gNB */}
+              <TopologyNode
+                icon={Radio}
+                label="Hnnoix gNB"
+                subtitle="NR-ARFCN 641272"
+                status={gnbStatus}
+                accentColor="#0094ff"
+                glowColor="rgba(0,148,255,0.12)"
+                nodeKey="gnb"
+                onAction={handleAction}
+                showControls={true}
+              />
+
+              <div className="rotate-90 sm:rotate-0 my-2 sm:my-0"><FlowLink label="Uu / RF-SIM" color="#0094ff" /></div>
+
+              {/* nrUE */}
+              <TopologyNode
+                icon={Smartphone}
+                label="nrUE Handset"
+                subtitle="IMSI 001010000000001"
+                status={ueStatus}
+                accentColor="#a78bfa"
+                glowColor="rgba(167,139,250,0.12)"
+                nodeKey="ue"
+                onAction={handleAction}
+                showControls={true}
+              />
+            </div>
           </div>
-          <div>
-            <h2 className="text-[15px] tracking-tight font-semibold text-slate-900 dark:text-white transition-colors">
-              Network Topology
-            </h2>
-            <p className="text-[11.5px] text-slate-500 dark:text-slate-400 font-mono font-semibold transition-colors">Loopback / RF-SIM mode</p>
-          </div>
-          <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors">
-            <span className="relative flex h-1.5 w-1.5">
-              {anyOnline && <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-500"></span>}
-              <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${anyOnline ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-slate-400'}`}></span>
-            </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono transition-colors">
-              {anyOnline ? 'System Active' : 'All Systems Offline'}
-            </span>
+
+          {/* ── KPI Cards ──────────────────────── */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {kpis.map(kpi => <KpiCard key={kpi.label} {...kpi} />)}
           </div>
         </div>
 
-        {/* Topology diagram – controls sit beneath each node */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-3 flex-wrap py-4 relative z-10">
-          {/* Core */}
-          <TopologyNode
-            icon={Server}
-            label="Hnnoix Core"
-            subtitle="127.0.0.5:38412"
-            status={coreStatus}
-            accentColor="#fb923c"
-            glowColor="rgba(251,146,60,0.12)"
-            nodeKey="core"
-            onAction={handleAction}
-            showControls={true}
-          />
-
-          <div className="rotate-90 sm:rotate-0 my-2 sm:my-0"><FlowLink label="N2 / NGAP" color="#fb923c" /></div>
-
-          {/* gNB */}
-          <TopologyNode
-            icon={Radio}
-            label="Hnnoix gNB"
-            subtitle="NR-ARFCN 641272"
-            status={gnbStatus}
-            accentColor="#0094ff"
-            glowColor="rgba(0,148,255,0.12)"
-            nodeKey="gnb"
-            onAction={handleAction}
-            showControls={true}
-          />
-
-          <div className="rotate-90 sm:rotate-0 my-2 sm:my-0"><FlowLink label="Uu / RF-SIM" color="#0094ff" /></div>
-
-          {/* nrUE */}
-          <TopologyNode
-            icon={Smartphone}
-            label="nrUE Handset"
-            subtitle="IMSI 001010000000001"
-            status={ueStatus}
-            accentColor="#a78bfa"
-            glowColor="rgba(167,139,250,0.12)"
-            nodeKey="ue"
-            onAction={handleAction}
-            showControls={true}
-          />
+        {/* ── Right column: Connection Status ── */}
+        <div className="xl:sticky xl:top-6 xl:self-start">
+          <ConnectionStatusPanel />
         </div>
-      </div>
-
-      {/* ── KPI Cards ──────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {kpis.map(kpi => <KpiCard key={kpi.label} {...kpi} />)}
       </div>
     </div>
   )

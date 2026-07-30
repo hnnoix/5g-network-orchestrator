@@ -1,218 +1,190 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNetwork } from '../context/NetworkContext'
-import { CheckCircle, X, Wifi, Smartphone, XCircle } from 'lucide-react'
+import { CheckCircle, Wifi, Smartphone, XCircle, Radio, Activity } from 'lucide-react'
 
-/* ─── Toast config for each state transition ────────────── */
-const TOAST_CONFIGS = {
-  // gNB connection events
-  gnb_handshake: {
+/* ─── Status config for each connection state ───────────── */
+const GNB_STATE_CONFIG = {
+  disconnected: {
+    icon: XCircle,
+    badge: 'OFFLINE',
+    title: 'gNB Disconnected',
+    subtitle: 'The gNB process is not running. Start the gNB to establish the N2 interface.',
+    accentColor: '#ef4444',
+    bg: 'rgba(254,242,242,0.8)',
+    borderColor: 'rgba(239,68,68,0.2)',
+    iconBg: 'rgba(239,68,68,0.1)',
+    iconBorder: 'rgba(239,68,68,0.2)',
+    badgeBg: 'rgba(239,68,68,0.08)',
+    badgeBorder: 'rgba(239,68,68,0.15)',
+    titleColor: '#991b1b',
+    subtitleColor: '#b91c1c',
+  },
+  handshake: {
     icon: CheckCircle,
     badge: 'NGAP',
-    title: 'Handshake between AMF and gNB is complete',
-    subtitle: 'NGAP setup response received successfully. The N2 interface is now established.',
-    accentColor: '#00e85c',
-    bg: 'linear-gradient(135deg, rgba(5,7,12,0.97) 0%, rgba(0,50,25,0.95) 100%)',
-    borderColor: 'rgba(0,232,92,0.2)',
-    shadowColor: 'rgba(0,232,92,0.12)',
+    title: 'AMF ↔ gNB Handshake Complete',
+    subtitle: 'NGAP setup response received. The N2 interface is established.',
+    accentColor: '#10b981',
+    bg: 'rgba(236,253,245,0.8)',
+    borderColor: 'rgba(16,185,129,0.2)',
+    iconBg: 'rgba(16,185,129,0.1)',
+    iconBorder: 'rgba(16,185,129,0.2)',
+    badgeBg: 'rgba(16,185,129,0.08)',
+    badgeBorder: 'rgba(16,185,129,0.15)',
+    titleColor: '#065f46',
+    subtitleColor: '#047857',
   },
-  gnb_ready: {
+  ready: {
     icon: Wifi,
     badge: 'PHY',
-    title: 'gNB is ready. Connect your UE',
-    subtitle: 'Physical layer initialized with OAI UE parameters. The base station is now accepting connections.',
+    title: 'gNB Ready — Awaiting UE',
+    subtitle: 'Physical layer initialized. The base station is now accepting connections.',
     accentColor: '#0094ff',
-    bg: 'linear-gradient(135deg, rgba(5,7,12,0.97) 0%, rgba(0,30,60,0.95) 100%)',
+    bg: 'rgba(239,246,255,0.8)',
     borderColor: 'rgba(0,148,255,0.2)',
-    shadowColor: 'rgba(0,148,255,0.12)',
-  },
-  gnb_disconnected: {
-    icon: XCircle,
-    badge: 'GNB',
-    title: 'gNB Disconnected',
-    subtitle: 'The gNB process has exited. Both gNB and UE connections are reset.',
-    accentColor: '#f59e0b',
-    bg: 'linear-gradient(135deg, rgba(5,7,12,0.97) 0%, rgba(60,40,5,0.95) 100%)',
-    borderColor: 'rgba(245,158,11,0.2)',
-    shadowColor: 'rgba(245,158,11,0.12)',
-  },
-  // UE connection events
-  ue_connected: {
-    icon: Smartphone,
-    badge: 'RRC',
-    title: 'Connection between UE and gNB is complete',
-    subtitle: 'RRC Reconfiguration confirmed by DU. The UE is now attached to the base station.',
-    accentColor: '#a78bfa',
-    bg: 'linear-gradient(135deg, rgba(5,7,12,0.97) 0%, rgba(35,15,60,0.95) 100%)',
-    borderColor: 'rgba(167,139,250,0.2)',
-    shadowColor: 'rgba(167,139,250,0.12)',
-  },
-  ue_disconnected: {
-    icon: XCircle,
-    badge: 'UE',
-    title: 'UE Disconnected',
-    subtitle: 'The UE process has exited. You can restart the UE to reconnect.',
-    accentColor: '#f43f5e',
-    bg: 'linear-gradient(135deg, rgba(5,7,12,0.97) 0%, rgba(60,15,20,0.95) 100%)',
-    borderColor: 'rgba(244,63,94,0.2)',
-    shadowColor: 'rgba(244,63,94,0.12)',
+    iconBg: 'rgba(0,148,255,0.1)',
+    iconBorder: 'rgba(0,148,255,0.2)',
+    badgeBg: 'rgba(0,148,255,0.08)',
+    badgeBorder: 'rgba(0,148,255,0.15)',
+    titleColor: '#1e40af',
+    subtitleColor: '#2563eb',
   },
 }
 
-/* ─── Single toast notification ─────────────────────────── */
-function Toast({ toast, onDismiss }) {
-  const [exiting, setExiting] = useState(false)
+const UE_STATE_CONFIG = {
+  disconnected: {
+    icon: XCircle,
+    badge: 'OFFLINE',
+    title: 'UE Disconnected',
+    subtitle: 'The UE process is not running. Start the UE to connect to the base station.',
+    accentColor: '#ef4444',
+    bg: 'rgba(254,242,242,0.8)',
+    borderColor: 'rgba(239,68,68,0.2)',
+    iconBg: 'rgba(239,68,68,0.1)',
+    iconBorder: 'rgba(239,68,68,0.2)',
+    badgeBg: 'rgba(239,68,68,0.08)',
+    badgeBorder: 'rgba(239,68,68,0.15)',
+    titleColor: '#991b1b',
+    subtitleColor: '#b91c1c',
+  },
+  connected: {
+    icon: Smartphone,
+    badge: 'RRC',
+    title: 'UE Connected to gNB',
+    subtitle: 'RRC Reconfiguration confirmed. The UE is attached to the base station.',
+    accentColor: '#10b981',
+    bg: 'rgba(236,253,245,0.8)',
+    borderColor: 'rgba(16,185,129,0.2)',
+    iconBg: 'rgba(16,185,129,0.1)',
+    iconBorder: 'rgba(16,185,129,0.2)',
+    badgeBg: 'rgba(16,185,129,0.08)',
+    badgeBorder: 'rgba(16,185,129,0.15)',
+    titleColor: '#065f46',
+    subtitleColor: '#047857',
+  },
+}
 
-  const handleDismiss = useCallback(() => {
-    setExiting(true)
-    setTimeout(() => onDismiss(toast.id), 350)
-  }, [onDismiss, toast.id])
-
-  useEffect(() => {
-    const timer = setTimeout(handleDismiss, 8000)
-    return () => clearTimeout(timer)
-  }, [handleDismiss])
-
-  const Icon = toast.icon
+/* ─── Individual status card ────────────────────────────── */
+function StatusCard({ config, animationKey }) {
+  const Icon = config.icon
   return (
     <div
-      className={`
-        relative flex items-start gap-3.5 px-5 py-4 rounded-xl w-[380px] max-w-[calc(100vw-2rem)]
-        border backdrop-blur-xl shadow-2xl cursor-default
-        transition-all duration-350 ease-out
-        ${exiting ? 'opacity-0 translate-x-[120%] scale-95' : 'opacity-100 translate-x-0 scale-100'}
-      `}
+      key={animationKey}
+      className="relative flex items-start gap-3.5 px-4 py-3.5 rounded-xl border transition-all duration-500"
       style={{
-        background: toast.bg,
-        borderColor: toast.borderColor,
-        boxShadow: `0 8px 32px ${toast.shadowColor}, 0 0 0 1px ${toast.borderColor}`,
-        animation: exiting ? 'none' : 'toastSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
+        background: config.bg,
+        borderColor: config.borderColor,
+        boxShadow: `0 1px 4px ${config.borderColor}`,
+        animation: 'statusFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
       }}
     >
       {/* Accent bar */}
       <div
         className="absolute top-0 left-0 right-0 h-[2px] rounded-t-xl"
-        style={{ background: `linear-gradient(90deg, transparent, ${toast.accentColor}, transparent)` }}
-      />
-
-      {/* Progress bar */}
-      <div
-        className="absolute bottom-0 left-0 h-[2px] rounded-b-xl"
-        style={{
-          background: `linear-gradient(90deg, ${toast.accentColor}cc, ${toast.accentColor}44)`,
-          animation: exiting ? 'none' : 'toastProgress 8s linear forwards',
-        }}
+        style={{ background: `linear-gradient(90deg, transparent, ${config.accentColor}66, transparent)` }}
       />
 
       {/* Icon */}
       <div
-        className="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center mt-0.5"
+        className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center mt-0.5"
         style={{
-          background: `${toast.accentColor}18`,
-          border: `1px solid ${toast.accentColor}33`,
-          boxShadow: `0 0 20px ${toast.accentColor}15`,
+          background: config.iconBg,
+          border: `1px solid ${config.iconBorder}`,
         }}
       >
-        <Icon className="w-5 h-5" style={{ color: toast.accentColor }} />
+        <Icon className="w-[18px] h-[18px]" style={{ color: config.accentColor }} />
       </div>
 
       {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
           <span
-            className="text-[9px] font-bold uppercase tracking-[0.12em] px-2 py-0.5 rounded-full"
+            className="text-[8px] font-bold uppercase tracking-[0.12em] px-1.5 py-0.5 rounded-full"
             style={{
-              color: toast.accentColor,
-              background: `${toast.accentColor}15`,
-              border: `1px solid ${toast.accentColor}25`,
+              color: config.accentColor,
+              background: config.badgeBg,
+              border: `1px solid ${config.badgeBorder}`,
             }}
           >
-            {toast.badge}
+            {config.badge}
           </span>
         </div>
-        <h4 className="text-[13.5px] font-semibold text-white leading-snug">{toast.title}</h4>
-        <p className="text-[11.5px] text-slate-400 mt-0.5 leading-relaxed font-medium">{toast.subtitle}</p>
+        <h4 className="text-[12.5px] font-semibold leading-snug" style={{ color: config.titleColor }}>{config.title}</h4>
+        <p className="text-[10.5px] mt-0.5 leading-relaxed font-medium" style={{ color: config.subtitleColor, opacity: 0.75 }}>{config.subtitle}</p>
       </div>
-
-      {/* Close */}
-      <button
-        onClick={handleDismiss}
-        className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200 hover:bg-white/10 text-slate-500 hover:text-white"
-      >
-        <X className="w-3.5 h-3.5" />
-      </button>
     </div>
   )
 }
 
-/* ─── Toast container – rendered in DashboardPage ───────── */
-export default function ConnectionPopup() {
+/* ─── Connection Status Panel – permanent sidebar section ─ */
+export default function ConnectionStatusPanel() {
   const { gnbConnectionState, ueConnectionState } = useNetwork()
-  const [toasts, setToasts] = useState([])
-  const toastIdRef = useRef(0)
 
-  // Track previous states to detect transitions only
-  const prevGnbRef = useRef(gnbConnectionState)
-  const prevUeRef = useRef(ueConnectionState)
-  const initializedRef = useRef(false)
-
-  // Watch gnbConnectionState transitions
-  useEffect(() => {
-    // Skip the initial render – don't popup for whatever state we mount with
-    if (!initializedRef.current) {
-      initializedRef.current = true
-      prevGnbRef.current = gnbConnectionState
-      prevUeRef.current = ueConnectionState
-      return
-    }
-
-    const prevGnb = prevGnbRef.current
-    prevGnbRef.current = gnbConnectionState
-
-    if (prevGnb === gnbConnectionState) return // no change
-
-    let configKey = null
-    if (gnbConnectionState === 'handshake') configKey = 'gnb_handshake'
-    else if (gnbConnectionState === 'ready') configKey = 'gnb_ready'
-    else if (gnbConnectionState === 'disconnected' && prevGnb !== 'disconnected') configKey = 'gnb_disconnected'
-
-    if (configKey) {
-      const config = TOAST_CONFIGS[configKey]
-      setToasts(prev => [...prev, { ...config, id: ++toastIdRef.current }])
-    }
-  }, [gnbConnectionState])
-
-  // Watch ueConnectionState transitions
-  useEffect(() => {
-    if (!initializedRef.current) return // already handled above
-
-    const prevUe = prevUeRef.current
-    prevUeRef.current = ueConnectionState
-
-    if (prevUe === ueConnectionState) return // no change
-
-    let configKey = null
-    if (ueConnectionState === 'connected') configKey = 'ue_connected'
-    else if (ueConnectionState === 'disconnected' && prevUe !== 'disconnected') configKey = 'ue_disconnected'
-
-    if (configKey) {
-      const config = TOAST_CONFIGS[configKey]
-      setToasts(prev => [...prev, { ...config, id: ++toastIdRef.current }])
-    }
-  }, [ueConnectionState])
-
-  const dismissToast = useCallback((id) => {
-    setToasts(prev => prev.filter(t => t.id !== id))
-  }, [])
-
-  if (toasts.length === 0) return null
+  const gnbConfig = GNB_STATE_CONFIG[gnbConnectionState] || GNB_STATE_CONFIG.disconnected
+  const ueConfig = UE_STATE_CONFIG[ueConnectionState] || UE_STATE_CONFIG.disconnected
 
   return (
-    <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-3 pointer-events-none">
-      {toasts.map(toast => (
-        <div key={toast.id} className="pointer-events-auto">
-          <Toast toast={toast} onDismiss={dismissToast} />
+    <div className="rounded-xl p-5 relative overflow-hidden bg-white border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-slate-900 dark:border-slate-800 dark:shadow-xl transition-all duration-300 h-full">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-5 relative z-10">
+        <div
+          className="w-8 h-8 rounded-lg flex items-center justify-center"
+          style={{
+            background: 'rgba(124,106,255,0.08)',
+            border: '1px solid rgba(124,106,255,0.15)',
+          }}
+        >
+          <Activity style={{ color: '#7c6aff', width: '16px', height: '16px' }} />
         </div>
-      ))}
+        <div>
+          <h2 className="text-[14px] tracking-tight font-semibold text-slate-800 dark:text-white transition-colors">
+            Connection Status
+          </h2>
+          <p className="text-[10.5px] text-slate-400 dark:text-slate-400 font-mono font-semibold transition-colors">
+            Live event tracking
+          </p>
+        </div>
+      </div>
+
+      {/* Status cards */}
+      <div className="space-y-3 relative z-10">
+        {/* gNB status */}
+        <div>
+          <div className="flex items-center gap-1.5 mb-2">
+            <Radio className="w-3 h-3 text-slate-400" />
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">gNB</span>
+          </div>
+          <StatusCard config={gnbConfig} animationKey={`gnb-${gnbConnectionState}`} />
+        </div>
+
+        {/* UE status */}
+        <div>
+          <div className="flex items-center gap-1.5 mb-2 mt-4">
+            <Smartphone className="w-3 h-3 text-slate-400" />
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">UE</span>
+          </div>
+          <StatusCard config={ueConfig} animationKey={`ue-${ueConnectionState}`} />
+        </div>
+      </div>
     </div>
   )
 }

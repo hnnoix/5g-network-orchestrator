@@ -673,24 +673,15 @@ h1, h2, h3 {
 }
 
 /* ─────────────────────────────────────────────────────────
-   CONNECTION POPUP TOASTS
+   CONNECTION STATUS PANEL
 ───────────────────────────────────────────────────────── */
-@keyframes toastSlideIn {
+@keyframes statusFadeIn {
   0% {
     opacity: 0;
-    transform: translateX(120%) scale(0.85);
-  }
-  60% {
-    opacity: 1;
-    transform: translateX(-6px) scale(1.02);
+    transform: translateY(8px) scale(0.97);
   }
   100% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateY(0) scale(1);
   }
-}
-
-@keyframes toastProgress {
-  from { width: 100%; }
-  to   { width: 0%; }
 }

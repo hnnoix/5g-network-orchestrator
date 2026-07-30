@@ -11,7 +11,7 @@ function normaliseStatus(raw) {
 /* ─── Connection event regex patterns ──────────────────── */
 const NGAP_HANDSHAKE_REGEX = /\[NGAP\]\s+Received NGSetupResponse from AMF/
 const GNB_READY_REGEX = /\[PHY\]\s+Command line parameters for OAI UE:\s+-C\s+\d+\s+-r\s+\d+\s+--numerology\s+\d+\s+--ssb\s+\d+/
-const UE_GNB_CONNECTED_REGEX = /DU received confirmation of successful RRC Reconfiguration/
+const UE_GNB_CONNECTED_REGEX = /Received RRCReconfigurationComplete/
 const UE_EXITED_REGEX = /Remove UE/
 const GNB_EXITED_REGEX = /Returned from ITTI signal handler/
 
