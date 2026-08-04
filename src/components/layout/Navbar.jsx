@@ -4,12 +4,12 @@ import { Menu, Cpu, Signal, Globe } from 'lucide-react'
 import { useNetwork } from '../../context/NetworkContext'
 
 const PAGE_TITLES = {
-  '/dashboard': { title: 'Dashboard',     subtitle: 'Live topology & network map' },
-  '/logs':      { title: 'Live Logs',     subtitle: 'Real-time streaming terminal output' },
-  '/config':    { title: 'Configuration', subtitle: 'Network profile & subscriber parameters' },
-  '/son':       { title: 'SON Module',    subtitle: 'Self-organizing network analytics' },
-  '/mdt':       { title: 'MDT Module',    subtitle: 'Minimization of drive tests — ring buffer telemetry' },
-  '/settings':  { title: 'Settings',      subtitle: 'Application preferences' },
+  '/dashboard': { title: 'Dashboard', subtitle: 'Live topology & network map' },
+  '/logs': { title: 'Live Logs', subtitle: 'Real-time streaming terminal output' },
+  '/config': { title: 'Configuration', subtitle: 'Network profile & subscriber parameters' },
+  '/son': { title: 'SON Module', subtitle: 'Self-organizing network analytics' },
+  '/mdt': { title: 'MDT Module', subtitle: 'Minimization of drive tests — ring buffer telemetry' },
+  '/settings': { title: 'Settings', subtitle: 'Application preferences' },
 }
 
 function LiveClock() {
@@ -38,7 +38,7 @@ export default function Navbar({ onMenuToggle }) {
 
   // Fetch gnb PID and UE IP from status endpoints
   const [gnbPid, setGnbPid] = useState('—')
-  const [ueIp,   setUeIp]   = useState('—')
+  const [ueIp, setUeIp] = useState('—')
 
   useEffect(() => {
     const poll = async () => {
@@ -47,9 +47,9 @@ export default function Navbar({ onMenuToggle }) {
           fetch('/api/binary/gnb/status').then(r => r.json()),
           fetch('/api/binary/ue/status').then(r => r.json()),
         ])
-        if (rg.success && rg.pid)  setGnbPid(String(rg.pid))
-        if (ru.success && ru.ip)   setUeIp(ru.ip)
-      } catch {}
+        if (rg.success && rg.pid) setGnbPid(String(rg.pid))
+        if (ru.success && ru.ip) setUeIp(ru.ip)
+      } catch { }
     }
     poll()
     const id = setInterval(poll, 5000)
@@ -57,9 +57,9 @@ export default function Navbar({ onMenuToggle }) {
   }, [])
 
   const stats = [
-    { icon: Signal, label: 'RSRP',    value: rsrp !== null ? `${rsrp} dBm` : '— dBm', accent: '#00e85c', glow: 'rgba(0,232,92,0.1)'    },
-    { icon: Cpu,    label: 'gNB PID', value: gnbPid,                                    accent: '#0094ff', glow: 'rgba(0,148,255,0.1)'   },
-    { icon: Globe,  label: 'UE IPv4', value: ueIp,                                      accent: '#7c6aff', glow: 'rgba(124,106,255,0.1)' },
+    { icon: Signal, label: 'RSRP', value: rsrp !== null ? `${rsrp} dBm` : '— dBm', accent: '#00e85c', glow: 'rgba(0,232,92,0.1)' },
+    { icon: Cpu, label: 'gNB PID', value: gnbPid, accent: '#0094ff', glow: 'rgba(0,148,255,0.1)' },
+    { icon: Globe, label: 'UE IPv4', value: ueIp, accent: '#7c6aff', glow: 'rgba(124,106,255,0.1)' },
   ]
 
   return (

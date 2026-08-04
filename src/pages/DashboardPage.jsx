@@ -7,9 +7,9 @@ import ConnectionStatusPanel from '../components/ConnectionPopup'
 // gnb / ue: 'offline' | 'connecting' | 'online'
 // core:     'offline' | 'online'
 const STATUS_COLOR = {
-  online:     { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_12px_rgba(16,185,129,0.35)] dark:shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', accent: '#10b981', glow: 'rgba(16,185,129,0.4)' },
+  online: { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_12px_rgba(16,185,129,0.35)] dark:shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', accent: '#10b981', glow: 'rgba(16,185,129,0.4)' },
   connecting: { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_12px_rgba(245,158,11,0.35)] dark:shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10', border: 'border-amber-500/20', accent: '#f59e0b', glow: 'rgba(245,158,11,0.4)' },
-  offline:    { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_12px_rgba(244,63,94,0.35)] dark:shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10', border: 'border-rose-500/20', accent: '#f43f5e', glow: 'rgba(244,63,94,0.4)' },
+  offline: { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_12px_rgba(244,63,94,0.35)] dark:shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10', border: 'border-rose-500/20', accent: '#f43f5e', glow: 'rgba(244,63,94,0.4)' },
 }
 
 /* ─── Animated topology link ─────────────────────────── */
@@ -184,7 +184,7 @@ export default function DashboardPage() {
     } else if (action === 'stop' && node === 'core') {
       setCoreStatus('offline')
     }
-    
+
     try {
       await fetch(`/api/binary/${node}/${action}`)
       // For core, since there is no status polling endpoint yet, we set it manually after successful fetch
@@ -207,24 +207,24 @@ export default function DashboardPage() {
       glowColor: 'rgba(0,232,92,0.15)',
       trend: rsrp !== null ? (rsrp > -90 ? '▲ Good' : rsrp > -105 ? '◆ Fair' : '▼ Poor') : 'N/A',
     },
-    {
-      icon: TrendingUp,
-      label: 'Data Throughput',
-      value: throughput,
-      unit: null,
-      accentColor: '#0094ff',
-      glowColor: 'rgba(0,148,255,0.15)',
-      trend: throughput ? 'LIVE' : 'N/A',
-    },
-    {
-      icon: Timer,
-      label: 'Round-Trip Latency',
-      value: latency,
-      unit: 'ms',
-      accentColor: '#7c6aff',
-      glowColor: 'rgba(124,106,255,0.15)',
-      trend: latency !== null ? (latency < 30 ? '▲ Low' : latency < 80 ? '◆ Mid' : '▼ High') : 'N/A',
-    },
+    // {
+    //   icon: TrendingUp,
+    //   label: 'Data Throughput',
+    //   value: throughput,
+    //   unit: null,
+    //   accentColor: '#0094ff',
+    //   glowColor: 'rgba(0,148,255,0.15)',
+    //   trend: throughput ? 'LIVE' : 'N/A',
+    // },
+    // {
+    //   icon: Timer,
+    //   label: 'Round-Trip Latency',
+    //   value: latency,
+    //   unit: 'ms',
+    //   accentColor: '#7c6aff',
+    //   glowColor: 'rgba(124,106,255,0.15)',
+    //   trend: latency !== null ? (latency < 30 ? '▲ Low' : latency < 80 ? '◆ Mid' : '▼ High') : 'N/A',
+    // },
   ]
 
   return (
@@ -269,7 +269,7 @@ export default function DashboardPage() {
               {/* Core */}
               <TopologyNode
                 icon={Server}
-                label="Hnnoix Core"
+                label="HNNOIX Core"
                 subtitle="127.0.0.5:38412"
                 status={coreStatus}
                 accentColor="#fb923c"
@@ -284,8 +284,8 @@ export default function DashboardPage() {
               {/* gNB */}
               <TopologyNode
                 icon={Radio}
-                label="Hnnoix gNB"
-                subtitle="NR-ARFCN 641272"
+                label="HNNOIX gNB"
+                subtitle="NR-SOFTMODEM"
                 status={gnbStatus}
                 accentColor="#0094ff"
                 glowColor="rgba(0,148,255,0.12)"
@@ -300,7 +300,7 @@ export default function DashboardPage() {
               <TopologyNode
                 icon={Smartphone}
                 label="nrUE Handset"
-                subtitle="IMSI 001010000000001"
+                subtitle="IMSI 999700000000001"
                 status={ueStatus}
                 accentColor="#a78bfa"
                 glowColor="rgba(167,139,250,0.12)"

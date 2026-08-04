@@ -14,6 +14,7 @@ const GNB_READY_REGEX = /\[PHY\]\s+Command line parameters for OAI UE:\s+-C\s+\d
 const UE_GNB_CONNECTED_REGEX = /Received RRCReconfigurationComplete/
 const UE_EXITED_REGEX = /Remove UE/
 const GNB_EXITED_REGEX = /Returned from ITTI signal handler/
+const RRC_CONNECTED_REGEX = /State\s*=\s*NR_RRC_CONNECTED/
 
 const NetworkContext = createContext(null)
 
@@ -32,6 +33,8 @@ export function NetworkProvider({ children }) {
   const [gnbConnectionState, setGnbConnectionState] = useState('disconnected')
   // Values: 'disconnected' | 'connected'
   const [ueConnectionState, setUeConnectionState] = useState('disconnected')
+  // Values: 'idle' | 'connected'
+  const [rrcState, setRrcState] = useState('idle')
 
   // ── WS log stream – shared single connection ──────────
   const wsRef = useRef(null)
@@ -86,8 +89,10 @@ export function NetworkProvider({ children }) {
           if (GNB_EXITED_REGEX.test(raw)) {
             setGnbConnectionState('disconnected')
             setUeConnectionState('disconnected')
+            setRrcState('idle')
           } else if (UE_EXITED_REGEX.test(raw)) {
             setUeConnectionState('disconnected')
+            setRrcState('idle')
           }
           // Connect events
           if (NGAP_HANDSHAKE_REGEX.test(raw)) {
@@ -98,6 +103,9 @@ export function NetworkProvider({ children }) {
           }
           if (UE_GNB_CONNECTED_REGEX.test(raw)) {
             setUeConnectionState('connected')
+          }
+          if (RRC_CONNECTED_REGEX.test(raw)) {
+            setRrcState('connected')
           }
 
           // ── Parse into log entries ────────────────────
@@ -172,7 +180,7 @@ export function NetworkProvider({ children }) {
       coreStatus, setCoreStatus,
       gnbStatus, setGnbStatus,
       ueStatus, setUeStatus,
-      gnbConnectionState, ueConnectionState
+      gnbConnectionState, ueConnectionState, rrcState
     }}>
       {children}
     </NetworkContext.Provider>

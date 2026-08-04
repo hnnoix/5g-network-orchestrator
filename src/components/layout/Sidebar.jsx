@@ -48,7 +48,7 @@ const primaryNav = [
 const moduleNav = [
   {
     href: 'http://localhost:5000',
-    label: 'Radar',
+    label: 'HNNOIX Radar',
     icon: Radar,
     description: 'Radar monitoring',
     color: 'text-cyan-400',
@@ -301,7 +301,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
               HNNOIX
             </span>
             <span className="text-[10px] tracking-tight font-semibold text-slate-500 dark:text-slate-400 uppercase pl-1">
-              5G Core
+              6G Development
             </span>
           </div>
         </div>

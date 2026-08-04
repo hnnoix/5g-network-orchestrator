@@ -1,5 +1,5 @@
 import { useNetwork } from '../context/NetworkContext'
-import { CheckCircle, Wifi, Smartphone, XCircle, Radio, Activity } from 'lucide-react'
+import { CheckCircle, Wifi, Smartphone, XCircle, Radio, Activity, Signal } from 'lucide-react'
 
 /* ─── Status config for each connection state ───────────── */
 const GNB_STATE_CONFIG = {
@@ -83,6 +83,39 @@ const UE_STATE_CONFIG = {
   },
 }
 
+const RRC_STATE_CONFIG = {
+  idle: {
+    icon: XCircle,
+    badge: 'RRC IDLE',
+    title: 'No RRC Connection',
+    subtitle: 'UE is in idle state. No active radio resource control connection established.',
+    accentColor: '#ef4444',
+    bg: 'rgba(254,242,242,0.8)',
+    borderColor: 'rgba(239,68,68,0.2)',
+    iconBg: 'rgba(239,68,68,0.1)',
+    iconBorder: 'rgba(239,68,68,0.2)',
+    badgeBg: 'rgba(239,68,68,0.08)',
+    badgeBorder: 'rgba(239,68,68,0.15)',
+    titleColor: '#991b1b',
+    subtitleColor: '#b91c1c',
+  },
+  connected: {
+    icon: Signal,
+    badge: 'RRC ACTIVE',
+    title: 'RRC Active — UE Connected',
+    subtitle: 'UE is in active state. Radio resource control connection is established.',
+    accentColor: '#10b981',
+    bg: 'rgba(236,253,245,0.8)',
+    borderColor: 'rgba(16,185,129,0.2)',
+    iconBg: 'rgba(16,185,129,0.1)',
+    iconBorder: 'rgba(16,185,129,0.2)',
+    badgeBg: 'rgba(16,185,129,0.08)',
+    badgeBorder: 'rgba(16,185,129,0.15)',
+    titleColor: '#065f46',
+    subtitleColor: '#047857',
+  },
+}
+
 /* ─── Individual status card ────────────────────────────── */
 function StatusCard({ config, animationKey }) {
   const Icon = config.icon
@@ -137,10 +170,11 @@ function StatusCard({ config, animationKey }) {
 
 /* ─── Connection Status Panel – permanent sidebar section ─ */
 export default function ConnectionStatusPanel() {
-  const { gnbConnectionState, ueConnectionState } = useNetwork()
+  const { gnbConnectionState, ueConnectionState, rrcState } = useNetwork()
 
   const gnbConfig = GNB_STATE_CONFIG[gnbConnectionState] || GNB_STATE_CONFIG.disconnected
   const ueConfig = UE_STATE_CONFIG[ueConnectionState] || UE_STATE_CONFIG.disconnected
+  const rrcConfig = RRC_STATE_CONFIG[rrcState] || RRC_STATE_CONFIG.idle
 
   return (
     <div className="rounded-xl p-5 relative overflow-hidden bg-white border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-slate-900 dark:border-slate-800 dark:shadow-xl transition-all duration-300 h-full">
@@ -183,6 +217,15 @@ export default function ConnectionStatusPanel() {
             <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">UE</span>
           </div>
           <StatusCard config={ueConfig} animationKey={`ue-${ueConnectionState}`} />
+        </div>
+
+        {/* RRC status */}
+        <div>
+          <div className="flex items-center gap-1.5 mb-2 mt-4">
+            <Signal className="w-3 h-3 text-slate-400" />
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">RRC</span>
+          </div>
+          <StatusCard config={rrcConfig} animationKey={`rrc-${rrcState}`} />
         </div>
       </div>
     </div>
