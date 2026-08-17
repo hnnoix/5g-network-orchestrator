@@ -12,7 +12,10 @@ import {
   ChevronRight,
   Activity,
   Wifi,
+  Signal,
   Radar,
+  BrainCircuit,
+  Network,
 } from 'lucide-react'
 
 const primaryNav = [
@@ -54,6 +57,24 @@ const moduleNav = [
     color: 'text-cyan-400',
     accent: '#22d3ee',
     glow: 'rgba(34,211,238,0.25)',
+  },
+  {
+    href: 'http://localhost:5001',
+    label: 'UE AI Native Engine',
+    icon: BrainCircuit,
+    description: 'UE intelligence engine',
+    color: 'text-pink-400',
+    accent: '#f472b6',
+    glow: 'rgba(244,114,182,0.25)',
+  },
+  {
+    href: 'http://localhost:5002',
+    label: 'RAN AI Native Engine',
+    icon: Network,
+    description: 'RAN intelligence engine',
+    color: 'text-orange-400',
+    accent: '#fb923c',
+    glow: 'rgba(251,146,60,0.25)',
   },
   /*
   // Hidden for demo
@@ -97,16 +118,19 @@ const INITIAL_NETWORK_STATUS = [
 ]
 
 const STATUS_STYLES = {
-  online:     { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-  connecting: { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
-  offline:    { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
-  warning:    { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
-  error:      { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
+  online:       { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  connecting:   { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
+  offline:      { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
+  warning:      { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
+  error:        { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
+  disconnected: { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
+  idle:         { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
+  active:       { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10' },
 }
 
 function StatusDot({ status }) {
   const s = STATUS_STYLES[status] || STATUS_STYLES.offline
-  const isPulsing = status === 'online' || status === 'connecting'
+  const isPulsing = status === 'online' || status === 'connecting' || status === 'active' || status === 'idle'
   return (
     <span className="relative flex h-2 w-2 mr-1">
       {isPulsing && <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${s.dot}`}></span>}
@@ -276,12 +300,25 @@ function normaliseStatus(raw) {
 }
 
 export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }) {
-  const { coreStatus = 'offline', gnbStatus = 'offline', ueStatus = 'offline' } = useNetwork() || {}
+  const {
+    coreStatus = 'offline', gnbStatus = 'offline', ueStatus = 'offline',
+    gnbConnectionState = 'disconnected', ueConnectionState = 'disconnected', rrcState = 'idle',
+  } = useNetwork() || {}
+
+  // RRC 3-state derived from log-matched connection states (same as Connection Status panel)
+  // disconnected: both gnb and ue have no log-matched connection
+  // idle: either gnb or ue has a connection event but RRC not yet active
+  // active: rrcState is 'connected' (matched from NR_RRC_CONNECTED log)
+  const gnbUp = gnbConnectionState !== 'disconnected'
+  const ueUp  = ueConnectionState !== 'disconnected'
+  const rrcStatus = rrcState === 'connected' ? 'active' : (gnbUp || ueUp) ? 'idle' : 'disconnected'
+  const rrcHint   = rrcStatus === 'active' ? 'Connected' : rrcStatus === 'idle' ? 'Waiting' : 'No link'
 
   const networkStatus = [
     { id: 'core', label: 'Core',  status: coreStatus, hint: '127.0.0.5' },
     { id: 'gnb',  label: 'gNB',   status: gnbStatus,  hint: 'NR-ARFCN'  },
     { id: 'ue',   label: 'nrUE',  status: ueStatus,   hint: 'IMSI:001'  },
+    { id: 'rrc',  label: 'RRC',   status: rrcStatus,  hint: rrcHint },
   ]
 
   return (
