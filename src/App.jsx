@@ -5,6 +5,7 @@ import DashboardPage from './pages/DashboardPage'
 import ConfigPage from './pages/ConfigPage'
 import SonPage from './pages/SonPage'
 import MdtPage from './pages/MdtPage'
+import HandoverPage from './pages/HandoverPage'
 import SettingsPage from './pages/SettingsPage'
 import SetupWizard from './pages/SetupWizard'
 
@@ -19,6 +20,7 @@ export default function App() {
         {/* Default: redirect first-time visitors to the wizard */}
         <Route index element={<Navigate to="/welcome" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="handover"  element={<HandoverPage />} />
         <Route path="logs"      element={<LogsPage />} />
         <Route path="config"    element={<ConfigPage />} />
         {/* Hidden for demo:

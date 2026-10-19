@@ -3,6 +3,8 @@ import { createContext, useContext, useState, useEffect, useRef } from 'react'
 function normaliseStatus(raw) {
   if (!raw) return 'offline'
   const s = String(raw).toLowerCase()
+  if (s === 'connected') return 'connected'
+  if (s === 'queue' || s === 'queued') return 'queue'
   if (s === 'running' || s === 'online') return 'online'
   if (s === 'starting' || s === 'connecting' || s === 'loading') return 'connecting'
   return 'offline'
@@ -25,6 +27,8 @@ export function NetworkProvider({ children }) {
   const [throughput, setThroughput] = useState(null) // string | null
   const [coreStatus, setCoreStatus] = useState('offline')
   const [gnbStatus, setGnbStatus] = useState('offline')
+  const [gnb0Status, setGnb0Status] = useState('offline')
+  const [gnb1Status, setGnb1Status] = useState('offline')
   const [ueStatus, setUeStatus]   = useState('offline')
 
   // ── Connection state tracked via log matching ─────────
@@ -58,6 +62,8 @@ export function NetworkProvider({ children }) {
           if (data.type === 'status') {
             const norm = normaliseStatus(data.status)
             if (data.process === 'gnb') setGnbStatus(norm)
+            if (data.process === 'gnb0') setGnb0Status(norm)
+            if (data.process === 'gnb1') setGnb1Status(norm)
             if (data.process === 'ue' || data.process === 'nrUE') setUeStatus(norm)
             // Don't return here! We want to log the status change too.
           }
@@ -179,6 +185,8 @@ export function NetworkProvider({ children }) {
       logs, setLogs, rsrp, latency, throughput, 
       coreStatus, setCoreStatus,
       gnbStatus, setGnbStatus,
+      gnb0Status, setGnb0Status,
+      gnb1Status, setGnb1Status,
       ueStatus, setUeStatus,
       gnbConnectionState, ueConnectionState, rrcState
     }}>

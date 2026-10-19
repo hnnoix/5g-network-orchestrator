@@ -685,3 +685,86 @@ h1, h2, h3 {
     transform: translateY(0) scale(1);
   }
 }
+
+/* ─────────────────────────────────────────────────────────
+   HANDOVER PAGE FLOW ANIMATIONS
+───────────────────────────────────────────────────────── */
+@keyframes hoFlowDotRight {
+  0%   { left: 0%; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes hoFlowDotLeft {
+  0%   { left: 100%; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { left: 0%; opacity: 0; }
+}
+@keyframes hoFlowDotDown {
+  0%   { top: 0%; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.ho-flow-dot-right {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: hoFlowDotRight 2.4s ease-in-out infinite;
+  filter: blur(0.5px);
+}
+.ho-flow-dot-left {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: hoFlowDotLeft 2.4s ease-in-out infinite;
+  filter: blur(0.5px);
+}
+.ho-flow-dot-down {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: hoFlowDotDown 2.4s ease-in-out infinite;
+  filter: blur(0.5px);
+}
+
+@keyframes hoFlowDash {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ho-flowing-dash {
+  animation: hoFlowDash 1.2s linear infinite;
+}
+.ho-flowing-dash-reverse {
+  animation: hoFlowDash 1.2s linear infinite reverse;
+}
+
+/* ─────────────────────────────────────────────────────────
+   FADE-IN ANIMATION UTILITY
+───────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out both;
+}
+
+/* Sidebar active accent for handover */
+.sidebar-link.is-active[data-accent="#a78bfa"] { background: linear-gradient(90deg,rgba(167,139,250,0.1) 0%,rgba(167,139,250,0.04) 100%); border-color: rgba(167,139,250,0.2); }
+

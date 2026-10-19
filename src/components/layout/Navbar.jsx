@@ -5,6 +5,7 @@ import { useNetwork } from '../../context/NetworkContext'
 
 const PAGE_TITLES = {
   '/dashboard': { title: 'Dashboard', subtitle: 'Live topology & network map' },
+  '/handover': { title: 'Handover', subtitle: 'Inter-cell N2 handover control & topology' },
   '/logs': { title: 'Live Logs', subtitle: 'Real-time streaming terminal output' },
   '/config': { title: 'Configuration', subtitle: 'Network profile & subscriber parameters' },
   '/son': { title: 'SON Module', subtitle: 'Self-organizing network analytics' },

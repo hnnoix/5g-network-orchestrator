@@ -152,8 +152,8 @@ function KpiCard({ icon: Icon, label, value, unit, accentColor, glowColor, trend
 function normaliseStatus(raw) {
   if (!raw) return 'offline'
   const s = String(raw).toLowerCase()
-  if (s === 'running' || s === 'online') return 'online'
-  if (s === 'starting' || s === 'connecting' || s === 'loading') return 'connecting'
+  if (s === 'connected' || s === 'running' || s === 'online') return 'online'
+  if (s === 'queue' || s === 'queued' || s === 'starting' || s === 'connecting' || s === 'loading') return 'connecting'
   return 'offline'
 }
 

@@ -1,9 +1,9 @@
 const processManager = require("../services/processManager");
 const {exec} = require("child_process");
 
-exports.startgnb = async (req, res) => {
+exports.startgnb0 = async (req, res) => {
   try {
-    const result = await processManager.startGNB();
+    const result = await processManager.startGNB0();
 
     return res.status(200).json({
       success: true,
@@ -18,9 +18,9 @@ exports.startgnb = async (req, res) => {
   }
 };
 
-exports.stopgnb = async (req, res) => {
+exports.stopgnb0 = async (req, res) => {
   try {
-    const result = await processManager.stopGNB();
+    const result = await processManager.stopGNB0();
 
     return res.status(200).json({
       success: true,
@@ -35,9 +35,59 @@ exports.stopgnb = async (req, res) => {
   }
 };
 
-exports.statusgnb = (req, res) => {
+exports.statusgnb0 = (req, res) => {
   try {
-    const status = processManager.getGNBStatus();
+    const status = processManager.getGNB0Status();
+
+    return res.status(200).json({
+      success: true,
+      status,
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+exports.startgnb1 = async (req, res) => {
+  try {
+    const result = await processManager.startGNB1();
+
+    return res.status(200).json({
+      success: true,
+      message: result.message,
+      status: result.status,
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+exports.stopgnb1 = async (req, res) => {
+  try {
+    const result = await processManager.stopGNB1();
+
+    return res.status(200).json({
+      success: true,
+      message: result.message,
+      status: result.status,
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+exports.statusgnb1 = (req, res) => {
+  try {
+    const status = processManager.getGNB1Status();
 
     return res.status(200).json({
       success: true,
@@ -164,3 +214,36 @@ exports.corestop = (req,res)=>{
     })
   }
 }
+
+exports.handover = (req, res) => {
+  const result = processManager.triggerHandover();
+  // If active cell is now gnb1, command was sent from gnb0 (port 9090).
+  // If active cell is gnb0, command can be sent to port 9091 (or fallback 9090).
+  const port = result.activeGnb === 'gnb1' ? '9090' : '9091';
+  const cmd = `echo "ci trigger_n2_ho 1,1" | nc -q 1 127.0.0.1 ${port}`;
+  try {
+    exec(cmd, (err, stdout, stderr) => {
+      if (err) {
+        console.warn("Handover telnet command note:", err.message);
+        return res.json({
+          success: true,
+          message: "Handover triggered (telnet command note: " + err.message + ")",
+          output: stdout || err.message,
+          state: result
+        });
+      }
+      return res.json({
+        success: true,
+        output: stdout,
+        state: result
+      });
+    });
+  } catch (e) {
+    return res.json({
+      success: true,
+      message: "Handover state triggered",
+      error: e.message,
+      state: result
+    });
+  }
+};

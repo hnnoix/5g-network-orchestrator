@@ -16,6 +16,7 @@ import {
   Radar,
   BrainCircuit,
   Network,
+  ArrowRightLeft,
 } from 'lucide-react'
 
 const primaryNav = [
@@ -27,6 +28,15 @@ const primaryNav = [
     color: 'text-neon-400',
     accent: '#00e85c',
     glow: 'rgba(0,232,92,0.25)',
+  },
+  {
+    to: '/handover',
+    label: 'Handover',
+    icon: ArrowRightLeft,
+    description: 'Inter-cell handover',
+    color: 'text-violet-400',
+    accent: '#a78bfa',
+    glow: 'rgba(167,139,250,0.25)',
   },
   {
     to: '/logs',
@@ -118,6 +128,8 @@ const INITIAL_NETWORK_STATUS = [
 ]
 
 const STATUS_STYLES = {
+  connected:    { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  queue:        { dot: 'bg-amber-400 dark:bg-amber-400', shadow: 'shadow-[0_0_10px_rgba(251,191,36,0.5)]', label: 'text-amber-400', bg: 'bg-amber-400/10' },
   online:       { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10' },
   connecting:   { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
   offline:      { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
@@ -130,7 +142,7 @@ const STATUS_STYLES = {
 
 function StatusDot({ status }) {
   const s = STATUS_STYLES[status] || STATUS_STYLES.offline
-  const isPulsing = status === 'online' || status === 'connecting' || status === 'active' || status === 'idle'
+  const isPulsing = status === 'online' || status === 'connecting' || status === 'active' || status === 'idle' || status === 'connected' || status === 'queue'
   return (
     <span className="relative flex h-2 w-2 mr-1">
       {isPulsing && <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${s.dot}`}></span>}
@@ -294,6 +306,8 @@ function NavSection({ items, collapsed, label }) {
 function normaliseStatus(raw) {
   if (!raw) return 'offline'
   const s = String(raw).toLowerCase()
+  if (s === 'connected') return 'connected'
+  if (s === 'queue' || s === 'queued') return 'queue'
   if (s === 'running' || s === 'online') return 'online'
   if (s === 'starting' || s === 'connecting' || s === 'loading') return 'connecting'
   return 'offline'
