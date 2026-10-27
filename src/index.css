@@ -1,5 +1,5 @@
 @tailwind base;
-@tailwind components;
+@tailwind compoents;
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────
@@ -43,13 +43,23 @@ h1, h2, h3 {
   letter-spacing: -0.02em;
 }
 
-/* Globally boost visibility of common muted text layers */
-.text-slate-400 { color: #94a3c8 !important; }
-.text-slate-500 { color: #7380a0 !important; }
-.text-slate-600 { color: #5a6785 !important; }
-.text-slate-300 { color: #c8d2f0 !important; }
-.text-slate-200 { color: #dce4ff !important; }
-.text-slate-100 { color: #eef2ff !important; }
+/* ─────────────────────────────────────────────────────────
+   CLEAR TEXT COLORS
+───────────────────────────────────────────────────────── */
+
+.text-slate-400 { color: #64748b !important; }
+.text-slate-500 { color: #475569 !important; }
+.text-slate-600 { color: #334155 !important; }
+.text-slate-300 { color: #cbd5e1 !important; }
+.text-slate-200 { color: #e2e8f0 !important; }
+.text-slate-100 { color: #f1f5f9 !important; }
+
+.dark .text-slate-400 { color: #94a3b8 !important; }
+.dark .text-slate-500 { color: #64748b !important; }
+.dark .text-slate-600 { color: #475569 !important; }
+.dark .text-slate-300 { color: #cbd5e1 !important; }
+.dark .text-slate-200 { color: #e2e8f0 !important; }
+.dark .text-slate-100 { color: #f1f5f9 !important; }
 
 /* ─────────────────────────────────────────────────────────
    CUSTOM SCROLLBAR

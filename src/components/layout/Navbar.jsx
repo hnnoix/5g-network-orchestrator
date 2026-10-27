@@ -1,7 +1,8 @@
 import { useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Menu, Cpu, Signal, Globe } from 'lucide-react'
+import { Menu, Cpu, Signal, Globe, Moon, Sun } from 'lucide-react'
 import { useNetwork } from '../../context/NetworkContext'
+import { useTheme } from '../../context/ThemeContext'
 
 const PAGE_TITLES = {
   '/dashboard': { title: 'Dashboard', subtitle: 'Live topology & network map' },
@@ -13,22 +14,37 @@ const PAGE_TITLES = {
 }
 
 function LiveClock() {
-  const [time, setTime] = useState('')
-  useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString('en-US', { hour12: false }))
-    tick()
-    const id = setInterval(tick, 1000)
-    return () => clearInterval(id)
-  }, [])
-  return (
-    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-xl">
-      <span className="relative flex h-1.5 w-1.5 mr-1 shrink-0">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-500"></span>
-        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></span>
-      </span>
-      <span className="text-[12px] font-mono text-slate-500 dark:text-slate-400 tabular-nums tracking-wider">{time} IST</span>
-    </div>
-  )
+const [time, setTime] = useState('')
+
+useEffect(() => {
+const tick = () => {
+setTime(
+new Date().toLocaleTimeString('en-US', {
+hour12: false,
+})
+)
+}
+
+
+tick()
+
+const id = setInterval(tick, 1000)
+
+return () => clearInterval(id)
+
+
+}, [])
+
+return ( <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-xl"> <span className="relative flex h-2.5 w-2.5 mr-1 shrink-0"> <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-500" /> <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.5)]" /> </span>
+
+
+  <span className="text-[14px] font-mono text-slate-500 dark:text-slate-400 tabular-nums tracking-wider">
+    {time} IST
+  </span>
+</div>
+
+
+)
 }
 
 export default function Navbar({ onMenuToggle }) {
@@ -75,39 +91,86 @@ export default function Navbar({ onMenuToggle }) {
         onClick={onMenuToggle}
         className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300"
       >
-        <Menu className="w-4.5 h-4.5" style={{ width: '18px', height: '18px' }} />
-      </button>
+        <Icon
+          className="shrink-0"
+          style={{
+            width: '19px',
+            height: '19px',
+            color: accent,
+          }}
+        />
 
-      {/* Page title */}
-      <div className="flex flex-col min-w-0">
-        <h1 className="text-[16px] tracking-tight font-semibold text-slate-900 dark:text-white leading-tight transition-colors">
-          {page.title}
-        </h1>
-        <p className="text-[11.5px] text-slate-500 dark:text-slate-400 leading-tight truncate font-semibold transition-colors">{page.subtitle}</p>
+        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
+          {label}
+        </span>
+
+        <span
+          className="text-[14px] font-mono font-semibold tracking-tight tabular-nums"
+          style={{
+            color: accent,
+          }}
+        >
+          {value}
+        </span>
       </div>
+    ))}
+  </div>
 
-      <div className="flex-1" />
+  {/* Divider */}
+  <div className="w-px h-8 mx-1 hidden md:block bg-slate-200 dark:bg-slate-800" />
 
-      {/* Quick stats – live values */}
-      <div className="hidden md:flex items-center gap-2">
-        {stats.map(({ icon: Icon, label, value, accent }) => (
-          <div
-            key={label}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:-translate-y-0.5 shadow-sm dark:shadow-xl cursor-default"
-          >
-            <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: accent }} />
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">{label}</span>
-            <span className="text-[12px] font-mono font-semibold tracking-tight tabular-nums" style={{ color: accent }}>{value}</span>
-          </div>
-        ))}
-      </div>
+  {/* Theme toggle */}
+  <button
+    onClick={() => setDarkMode(!darkMode)}
+    title={
+      darkMode
+        ? 'Switch to light mode'
+        : 'Switch to dark mode'
+    }
+    aria-label={
+      darkMode
+        ? 'Switch to light mode'
+        : 'Switch to dark mode'
+    }
+    className="
+      relative
+      flex
+      items-center
+      justify-center
+      w-12
+      h-12
+      rounded-xl
+      border
+      border-slate-200
+      dark:border-slate-700
+      bg-white
+      dark:bg-slate-800
+      text-slate-600
+      dark:text-slate-300
+      hover:text-slate-900
+      dark:hover:text-white
+      hover:bg-slate-100
+      dark:hover:bg-slate-700
+      shadow-sm
+      hover:shadow-md
+      transition-all
+      duration-200
+      shrink-0
+    "
+  >
+    {darkMode ? (
+      <Sun style={{ width: '21px', height: '21px' }} />
+    ) : (
+      <Moon style={{ width: '21px', height: '21px' }} />
+    )}
+  </button>
 
-      <div className="w-px h-5 mx-1 hidden md:block bg-slate-200 dark:bg-slate-800" />
+  {/* Live clock */}
+  <div className="hidden sm:block">
+    <LiveClock />
+  </div>
+</header>
 
-      {/* Live clock */}
-      <div className="hidden sm:block">
-        <LiveClock />
-      </div>
-    </header>
-  )
+
+)
 }
