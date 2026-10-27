@@ -8,6 +8,9 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  Activity,
+  Wifi,
+  Signal,
   Radar,
   BrainCircuit,
   Network,
@@ -71,7 +74,6 @@ const moduleNav = [
     accent: '#fb923c',
     glow: 'rgba(251,146,60,0.25)',
   },
-
   /*
   // Hidden for demo
   {
@@ -118,253 +120,25 @@ function NavSection({ items, collapsed, label }) {
         </div>
       )}
 
-      {collapsed && label && <div className="h-5" />}
+const STATUS_STYLES = {
+  online:       { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  connecting:   { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
+  offline:      { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
+  warning:      { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
+  error:        { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
+  disconnected: { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10' },
+  idle:         { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10' },
+  active:       { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+}
 
-      <ul className="space-y-1.5 px-3">
-        {items.map(
-          ({
-            to,
-            href,
-            label: itemLabel,
-            icon: Icon,
-            description,
-            color,
-            accent,
-            glow,
-          }) => {
-            const key = to || href
-
-            /*
-             * External link
-             */
-            if (href) {
-              return (
-                <li key={key}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="
-                      sidebar-link
-                      flex items-center
-                      gap-4
-                      px-4
-                      py-3.5
-                      rounded-xl
-                      transition-all
-                      duration-150
-                      group
-                      relative
-                      hover:bg-slate-50
-                      dark:hover:bg-slate-800/50
-                    "
-                    title={collapsed ? itemLabel : undefined}
-                  >
-                    <Icon
-                      className="
-                        shrink-0
-                        transition-colors
-                        duration-200
-                        text-slate-500
-                        dark:text-slate-400
-                        group-hover:text-slate-900
-                        dark:group-hover:text-white
-                      "
-                      style={{
-                        width: '24px',
-                        height: '24px',
-                      }}
-                    />
-
-                    {!collapsed && (
-                      <span
-                        className="
-                          text-[16px]
-                          tracking-tight
-                          font-semibold
-                          transition-colors
-                          duration-200
-                          text-slate-500
-                          dark:text-slate-400
-                          group-hover:text-slate-900
-                          dark:group-hover:text-white
-                        "
-                      >
-                        {itemLabel}
-                      </span>
-                    )}
-
-                    {/* Collapsed tooltip */}
-                    {collapsed && (
-                      <div
-                        className="
-                          tooltip-arrow
-                          absolute
-                          left-full
-                          ml-4
-                          px-4
-                          py-3
-                          rounded-lg
-                          text-xs
-                          whitespace-nowrap
-                          opacity-0
-                          group-hover:opacity-100
-                          pointer-events-none
-                          transition-all
-                          duration-150
-                          z-50
-                          border
-                          border-slate-200
-                          dark:border-slate-800
-                          bg-white
-                          dark:bg-slate-900
-                          shadow-xl
-                        "
-                      >
-                        <div className="tracking-tight font-semibold text-slate-900 dark:text-white text-[14px]">
-                          {itemLabel}
-                        </div>
-
-                        <div className="text-slate-500 dark:text-slate-400 text-[12px] mt-1">
-                          {description}
-                        </div>
-                      </div>
-                    )}
-                  </a>
-                </li>
-              )
-            }
-
-            /*
-             * Internal React Router route
-             */
-            return (
-              <li key={key}>
-                <NavLink
-                  to={to}
-                  end
-                  data-accent={accent}
-                  className={({ isActive }) =>
-                    `
-                      sidebar-link
-                      flex items-center
-                      gap-4
-                      px-4
-                      py-3.5
-                      rounded-xl
-                      transition-all
-                      duration-150
-                      group
-                      relative
-                      ${
-                        isActive
-                          ? 'bg-slate-100 dark:bg-slate-800'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                      }
-                    `
-                  }
-                  title={collapsed ? itemLabel : undefined}
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon
-                        className={`
-                          shrink-0
-                          transition-colors
-                          duration-200
-                          ${
-                            isActive
-                              ? color
-                              : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'
-                          }
-                        `}
-                        style={{
-                          width: '24px',
-                          height: '24px',
-                        }}
-                      />
-
-                      {!collapsed && (
-                        <span
-                          className={`
-                            text-[16px]
-                            tracking-tight
-                            font-semibold
-                            transition-colors
-                            duration-200
-                            ${
-                              isActive
-                                ? 'text-slate-900 dark:text-white'
-                                : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'
-                            }
-                          `}
-                        >
-                          {itemLabel}
-                        </span>
-                      )}
-
-                      {/* Active indicator */}
-                      {isActive && !collapsed && (
-                        <span
-                          className="
-                            ml-auto
-                            w-2
-                            h-2
-                            rounded-full
-                            shrink-0
-                          "
-                          style={{
-                            background: accent,
-                            boxShadow: `0 0 10px 2px ${glow}`,
-                          }}
-                        />
-                      )}
-
-                      {/* Collapsed tooltip */}
-                      {collapsed && (
-                        <div
-                          className="
-                            tooltip-arrow
-                            absolute
-                            left-full
-                            ml-4
-                            px-4
-                            py-3
-                            rounded-lg
-                            text-xs
-                            whitespace-nowrap
-                            opacity-0
-                            group-hover:opacity-100
-                            pointer-events-none
-                            transition-all
-                            duration-150
-                            z-50
-                            border
-                            border-slate-200
-                            dark:border-slate-800
-                            bg-white
-                            dark:bg-slate-900
-                            shadow-xl
-                          "
-                        >
-                          <div className="tracking-tight font-semibold text-slate-900 dark:text-white text-[14px]">
-                            {itemLabel}
-                          </div>
-
-                          <div className="text-slate-500 dark:text-slate-400 text-[12px] mt-1">
-                            {description}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              </li>
-            )
-          }
-        )}
-      </ul>
-    </div>
+function StatusDot({ status }) {
+  const s = STATUS_STYLES[status] || STATUS_STYLES.offline
+  const isPulsing = status === 'online' || status === 'connecting' || status === 'active' || status === 'idle'
+  return (
+    <span className="relative flex h-2 w-2 mr-1">
+      {isPulsing && <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${s.dot}`}></span>}
+      <span className={`relative inline-flex rounded-full h-2 w-2 ${s.dot} ${s.shadow}`}></span>
+    </span>
   )
 }
 
@@ -489,29 +263,155 @@ export default function Sidebar({
   onMobileClose,
 }) {
   return (
-    <aside
-      className={`
-        flex
-        flex-col
-        z-40
-        transition-all
-        duration-300
-        ease-in-out
-        shrink-0
-        fixed
-        inset-y-0
-        left-0
-        lg:relative
+    <div className="mb-1">
+      {!collapsed && label && (
+        <div className="px-4 pt-3 pb-1.5">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 font-bold">
+            {label}
+          </p>
+        </div>
+      )}
+      {collapsed && label && <div className="h-3" />}
+      <ul className="space-y-0.5 px-2">
+        {items.map(({ to, href, label: itemLabel, icon: Icon, description, color, accent, glow }) => {
+          const key = to || href
 
-        bg-white/70
-        backdrop-blur-md
-        border-r
-        border-slate-200/80
-        shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]
+          /* ── External link (opens in new tab) ── */
+          if (href) {
+            return (
+              <li key={key}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sidebar-link flex items-center gap-3 px-2.5 py-2.5 rounded-lg
+                             transition-all duration-150 group relative
+                             hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                  title={collapsed ? itemLabel : undefined}
+                >
+                  <Icon
+                    className="shrink-0 transition-colors duration-200 text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white"
+                    style={{ width: '18px', height: '18px' }}
+                  />
+                  {!collapsed && (
+                    <span className="text-[13px] tracking-tight font-semibold transition-colors duration-200
+                                     text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white">
+                      {itemLabel}
+                    </span>
+                  )}
 
-        dark:bg-slate-900
-        dark:border-slate-800
-        dark:shadow-xl
+                  {/* Collapsed tooltip */}
+                  {collapsed && (
+                    <div
+                      className="tooltip-arrow absolute left-full ml-3 px-3 py-2 rounded-lg
+                                  text-xs whitespace-nowrap opacity-0 group-hover:opacity-100
+                                  pointer-events-none transition-all duration-150 z-50
+                                  border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl"
+                    >
+                      <div className="tracking-tight font-semibold text-slate-900 dark:text-white text-[13px]">{itemLabel}</div>
+                      <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">{description}</div>
+                    </div>
+                  )}
+                </a>
+              </li>
+            )
+          }
+
+          /* ── Internal route (React Router) ── */
+          return (
+            <li key={key}>
+              <NavLink
+                to={to}
+                end
+                data-accent={accent}
+                className={({ isActive }) =>
+                  `sidebar-link flex items-center gap-3 px-2.5 py-2.5 rounded-lg
+                   transition-all duration-150 group relative
+                   ${isActive
+                     ? 'bg-slate-100 dark:bg-slate-800'
+                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                   }`
+                }
+                title={collapsed ? itemLabel : undefined}
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`shrink-0 transition-colors duration-200 ${isActive ? color : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'}`}
+                      style={{ width: '18px', height: '18px' }}
+                    />
+                    {!collapsed && (
+                      <span className={`text-[13px] tracking-tight font-semibold transition-colors duration-200
+                            ${isActive 
+                              ? 'text-slate-900 dark:text-white' 
+                              : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
+                        {itemLabel}
+                      </span>
+                    )}
+
+                    {/* Active glow dot */}
+                    {isActive && !collapsed && (
+                      <span
+                        className="ml-auto w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{
+                          background: accent,
+                          boxShadow: `0 0 8px 2px ${glow}`,
+                        }}
+                      />
+                    )}
+
+                    {/* Collapsed tooltip */}
+                    {collapsed && (
+                      <div
+                        className="tooltip-arrow absolute left-full ml-3 px-3 py-2 rounded-lg
+                                    text-xs whitespace-nowrap opacity-0 group-hover:opacity-100
+                                    pointer-events-none transition-all duration-150 z-50
+                                    border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl"
+                      >
+                        <div className="tracking-tight font-semibold text-slate-900 dark:text-white text-[13px]">{itemLabel}</div>
+                        <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">{description}</div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+function normaliseStatus(raw) {
+  if (!raw) return 'offline'
+  const s = String(raw).toLowerCase()
+  if (s === 'running' || s === 'online') return 'online'
+  if (s === 'starting' || s === 'connecting' || s === 'loading') return 'connecting'
+  return 'offline'
+}
+
+export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }) {
+  const {
+    coreStatus = 'offline', gnbStatus = 'offline', ueStatus = 'offline',
+    gnbConnectionState = 'disconnected', ueConnectionState = 'disconnected', rrcState = 'idle',
+  } = useNetwork() || {}
+
+  // RRC 3-state derived from log-matched connection states (same as Connection Status panel)
+  // disconnected: both gnb and ue have no log-matched connection
+  // idle: either gnb or ue has a connection event but RRC not yet active
+  // active: rrcState is 'connected' (matched from NR_RRC_CONNECTED log)
+  const gnbUp = gnbConnectionState !== 'disconnected'
+  const ueUp  = ueConnectionState !== 'disconnected'
+  const rrcStatus = rrcState === 'connected' ? 'active' : (gnbUp || ueUp) ? 'idle' : 'disconnected'
+  const rrcHint   = rrcStatus === 'active' ? 'Connected' : rrcStatus === 'idle' ? 'Waiting' : 'No link'
+
+  const networkStatus = [
+    { id: 'core', label: 'Core',  status: coreStatus, hint: '127.0.0.5' },
+    { id: 'gnb',  label: 'gNB',   status: gnbStatus,  hint: 'NR-ARFCN'  },
+    { id: 'ue',   label: 'nrUE',  status: ueStatus,   hint: 'IMSI:001'  },
+    { id: 'rrc',  label: 'RRC',   status: rrcStatus,  hint: rrcHint },
+  ]
 
         ${
           mobileOpen
@@ -523,71 +423,15 @@ export default function Sidebar({
         width: collapsed ? '82px' : '320px',
       }}
     >
-      {/* ─────────────────────────────────────────
-          LOGO AREA
-      ───────────────────────────────────────── */}
-      <div
-        className="
-          flex
-          items-center
-          h-[78px]
-          px-5
-          border-b
-          border-slate-200
-          dark:border-slate-800
-          shrink-0
-        "
-      >
-        <div className="flex items-center gap-4 min-w-0 flex-1">
-          <img
-            src="/logo.jpeg"
-            alt="Hnnoix Logo"
-            className="
-              w-12
-              h-12
-              object-contain
-              shrink-0
-              drop-shadow-sm
-            "
-          />
-
-          <div
-            className={`
-              flex
-              flex-col
-              min-w-0
-              transition-opacity
-              duration-300
-              ${
-                collapsed
-                  ? 'opacity-0 lg:hidden'
-                  : 'opacity-100'
-              }
-            `}
-          >
-            <span
-              className="
-                tracking-tight
-                font-semibold
-                text-[24px]
-                dark:text-white
-                text-slate-900
-              "
-            >
+      {/* ── LOGO AREA ───────────────────────────────── */}
+      <div className="flex items-center h-[58px] px-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <img src="/logo.jpeg" alt="Hnnoix Logo" className="w-10 h-10 object-contain shrink-0 drop-shadow-sm" />
+          <div className={`flex flex-col min-w-0 transition-opacity duration-300 ${collapsed ? 'opacity-0 lg:hidden' : 'opacity-100'}`}>
+            <span className="tracking-tight font-semibold text-[20px] dark:text-white text-slate-900">
               HNNOIX
             </span>
-
-            <span
-              className="
-                text-[11px]
-                tracking-[0.03em]
-                font-semibold
-                text-slate-500
-                dark:text-slate-400
-                uppercase
-                pl-1
-              "
-            >
+            <span className="text-[10px] tracking-tight font-semibold text-slate-500 dark:text-slate-400 uppercase pl-1">
               6G Development
             </span>
           </div>

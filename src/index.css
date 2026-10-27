@@ -681,76 +681,17 @@ h1, h2, h3 {
   filter: blur(4px);
   border-radius: 99px;
 }
+
 /* ─────────────────────────────────────────────────────────
-   LIGHT MODE CARD CLARITY
+   CONNECTION STATUS PANEL
 ───────────────────────────────────────────────────────── */
-
-html:not(.dark) .glass {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(15, 23, 42, 0.08);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-}
-
-html:not(.dark) .glass-deep {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(15, 23, 42, 0.08);
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
-}
-
-html:not(.dark) .glass-card {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.98),
-    rgba(248, 250, 252, 0.96)
-  );
-
-  border-color: rgba(15, 23, 42, 0.08);
-
-  box-shadow:
-    0 8px 30px rgba(15, 23, 42, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-html:not(.dark) .stat-card {
-  background: linear-gradient(
-    145deg,
-    #ffffff 0%,
-    #f8fafc 100%
-  );
-
-  border-color: rgba(15, 23, 42, 0.08);
-
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-}
-
-html:not(.dark) .stat-card:hover {
-  box-shadow:
-    0 12px 32px rgba(15, 23, 42, 0.10),
-    0 0 0 1px rgba(124, 106, 255, 0.10);
-}
-
-html:not(.dark) .glass-sidebar {
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #f8fafc 100%
-  );
-
-  border-right-color: rgba(15, 23, 42, 0.08);
-
-  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.05);
-}
-
-/* Better light-mode scrollbar */
-
-html:not(.dark) ::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-html:not(.dark) ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-}
-
-html:not(.dark) ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+@keyframes statusFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

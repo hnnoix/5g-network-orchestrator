@@ -1,26 +1,8 @@
-import { useEffect, useState } from 'react'
-import {
-Server,
-Radio,
-Smartphone,
-Activity,
-TrendingUp,
-Play,
-Square,
-Wifi,
-Zap,
-Circle,
-ArrowRight,
-Sun,
-Moon,
-CheckCircle2,
-AlertCircle,
-} from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Server, Radio, Smartphone, Zap, TrendingUp, Activity, Timer, Play, Square, ChevronLeft } from 'lucide-react'
 import { useNetwork } from '../context/NetworkContext'
+import ConnectionStatusPanel from '../components/ConnectionPopup'
 
-/* =========================================================
-STATUS CONFIGURATION
-========================================================= */
 
 const STATUS = {
 online: {
@@ -46,6 +28,13 @@ darkColor: '#94a3b8',
 bg: 'rgba(100,116,139,0.08)',
 border: 'rgba(100,116,139,0.20)',
 },
+// ─── Status colour palette ───────────────────────────────
+// gnb / ue: 'offline' | 'connecting' | 'online'
+// core:     'offline' | 'online'
+const STATUS_COLOR = {
+  online: { dot: 'bg-emerald-500 dark:bg-emerald-500', shadow: 'shadow-[0_0_12px_rgba(16,185,129,0.35)] dark:shadow-[0_0_10px_rgba(16,185,129,0.5)]', label: 'text-emerald-500', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', accent: '#10b981', glow: 'rgba(16,185,129,0.4)' },
+  connecting: { dot: 'bg-amber-500 dark:bg-amber-500', shadow: 'shadow-[0_0_12px_rgba(245,158,11,0.35)] dark:shadow-[0_0_10px_rgba(245,158,11,0.5)]', label: 'text-amber-500', bg: 'bg-amber-500/10', border: 'border-amber-500/20', accent: '#f59e0b', glow: 'rgba(245,158,11,0.4)' },
+  offline: { dot: 'bg-rose-500 dark:bg-rose-600', shadow: 'shadow-[0_0_12px_rgba(244,63,94,0.35)] dark:shadow-[0_0_10px_rgba(244,63,94,0.5)]', label: 'text-rose-500', bg: 'bg-rose-500/10', border: 'border-rose-500/20', accent: '#f43f5e', glow: 'rgba(244,63,94,0.4)' },
 }
 
 function getStatus(status) {
@@ -974,29 +963,6 @@ try {
 
   setTimeout(() => {
     fetchStatus()
-  }, 500)
-} catch (error) {
-  console.error(error)
-
-  if (node === 'core') {
-    setCoreStatus('offline')
-  }
-
-  if (node === 'gnb') {
-    setGnbStatus('offline')
-  }
-
-  if (node === 'ue') {
-    setUeStatus('offline')
-  }
-}
-
-
-}
-
-/* =======================================================
-DASHBOARD STATE
-======================================================= */
 
 const anyOnline =
 coreStatus === 'online' ||
@@ -1029,7 +995,6 @@ gnbOnline && ueOnline
 
 /* =======================================================
 THEME COLORS
-======================================================= */
 
 const theme = darkMode
 ? {
@@ -1467,500 +1432,168 @@ color: theme.text,
               >
                 6G (Developing) NETWORK TOPOLOGY
               </p>
+    // Polling removed: WebSockets now automatically stream status updates!
+  }, [])
+
+  const handleAction = async (node, action) => {
+    if (action === 'start') {
+      if (node === 'gnb') setGnbStatus('connecting')
+      else if (node === 'ue') setUeStatus('connecting')
+      else if (node === 'core') setCoreStatus('online')
+    } else if (action === 'stop' && node === 'core') {
+      setCoreStatus('offline')
+    }
+
+    try {
+      await fetch(`/api/binary/${node}/${action}`)
+      // For core, since there is no status polling endpoint yet, we set it manually after successful fetch
+      if (node === 'core') {
+        setCoreStatus(action === 'start' ? 'online' : 'offline')
+      }
+      fetchStatus()
+    } catch (e) { console.error(e) }
+  }
+
+  const anyOnline = gnbStatus === 'online' || ueStatus === 'online' || coreStatus === 'online'
+
+  const kpis = [
+    {
+      icon: Activity,
+      label: 'Signal Quality (RSRP)',
+      value: rsrp,
+      unit: 'dBm',
+      accentColor: '#00e85c',
+      glowColor: 'rgba(0,232,92,0.15)',
+      trend: rsrp !== null ? (rsrp > -90 ? '▲ Good' : rsrp > -105 ? '◆ Fair' : '▼ Poor') : 'N/A',
+    },
+    // {
+    //   icon: TrendingUp,
+    //   label: 'Data Throughput',
+    //   value: throughput,
+    //   unit: null,
+    //   accentColor: '#0094ff',
+    //   glowColor: 'rgba(0,148,255,0.15)',
+    //   trend: throughput ? 'LIVE' : 'N/A',
+    // },
+    // {
+    //   icon: Timer,
+    //   label: 'Round-Trip Latency',
+    //   value: latency,
+    //   unit: 'ms',
+    //   accentColor: '#7c6aff',
+    //   glowColor: 'rgba(124,106,255,0.15)',
+    //   trend: latency !== null ? (latency < 30 ? '▲ Low' : latency < 80 ? '◆ Mid' : '▼ High') : 'N/A',
+    // },
+  ]
+
+  const [connPanelOpen, setConnPanelOpen] = useState(false)
+
+  return (
+    <div className="p-6 animate-fade-in">
+      {/* ── Main content ── */}
+      <div className="space-y-5">
+        {/* ── Network Topology Card ─────────── */}
+        <div
+          className="rounded-xl p-6 relative overflow-hidden bg-white border border-slate-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-slate-900 dark:border-slate-800 dark:shadow-xl transition-all duration-300"
+        >
+          <div className="absolute inset-0 pointer-events-none"
+            style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 110%, rgba(124,106,255,0.07) 0%, transparent 70%)' }} />
+          <div className="absolute inset-0 grid-bg-dense opacity-40 pointer-events-none" />
+
+          {/* Header */}
+          <div className="flex items-center gap-3 mb-7 relative z-10">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
+              style={{ background: 'rgba(0,232,92,0.1)', border: '1px solid rgba(0,232,92,0.22)', boxShadow: '0 0 16px rgba(0,232,92,0.15)' }}>
+              <Zap style={{ color: 'var(--neon)', width: '18px', height: '18px' }} />
             </div>
-          </div>
-        </div>
-
-        <div
-          className="flex items-center gap-4 px-6 py-4 rounded-full"
-          style={{
-            background: theme.subtle,
-            border: `1px solid ${theme.subtleBorder}`,
-          }}
-        >
-          <Circle
-            className="w-4 h-4"
-            fill={
-              anyOnline
-                ? '#22c55e'
-                : '#64748b'
-            }
-            style={{
-              color: anyOnline
-                ? '#22c55e'
-                : '#64748b',
-            }}
-          />
-
-          <span
-            className="text-sm font-mono font-bold tracking-widest"
-            style={{
-              color: theme.muted,
-            }}
-          >
-            {anyOnline
-              ? 'LIVE'
-              : 'STANDBY'}
-          </span>
-        </div>
-      </div>
-
-      {/* =================================================
-          NETWORK NODES
-      ================================================= */}
-
-      <div className="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-center gap-8 lg:gap-1">
-
-        <NetworkNode
-          icon={Server}
-          title="6G Core (Developing)"
-          subtitle="127.0.0.5 : 38412"
-          status={coreStatus}
-          accent="#fb923c"
-          nodeKey="core"
-          onAction={handleAction}
-          darkMode={darkMode}
-        />
-
-        <Connection
-          label="N2 / NGAP"
-          color="#fb923c"
-          darkMode={darkMode}
-        />
-
-        <NetworkNode
-          icon={Radio}
-          title="Base Station"
-          subtitle="NR-ARFCN 641272"
-          status={gnbStatus}
-          accent="#0094ff"
-          nodeKey="gnb"
-          onAction={handleAction}
-          darkMode={darkMode}
-        />
-
-        <Connection
-          label="Uu / RF-SIM"
-          color="#0094ff"
-          darkMode={darkMode}
-        />
-
-        <NetworkNode
-          icon={Smartphone}
-          title="UE"
-          subtitle="IMSI 001010000000001"
-          status={ueStatus}
-          accent="#a78bfa"
-          nodeKey="ue"
-          onAction={handleAction}
-          darkMode={darkMode}
-        />
-      </div>
-
-      {/* MOBILE CONNECTION LABELS */}
-
-      <div className="lg:hidden flex flex-col items-center gap-3 mt-8 text-sm font-mono">
-
-        <ArrowRight
-          className="rotate-90 w-7 h-7"
-          style={{
-            color: '#fb923c',
-          }}
-        />
-
-        <span
-          style={{
-            color: darkMode
-              ? '#fb923c99'
-              : '#ea580ccc',
-          }}
-        >
-          N2 / NGAP
-        </span>
-
-        <ArrowRight
-          className="rotate-90 w-7 h-7 mt-3"
-          style={{
-            color: '#0094ff',
-          }}
-        />
-
-        <span
-          style={{
-            color: darkMode
-              ? '#0094ff99'
-              : '#0284c7cc',
-          }}
-        >
-          Uu / RF-SIM
-        </span>
-      </div>
-    </section>
-
-    {/* =================================================
-        PERFORMANCE
-    ================================================= */}
-
-    <div>
-
-      <div className="flex items-center gap-4 mb-6">
-
-        <div
-          className="w-12 h-12 rounded-2xl flex items-center justify-center"
-          style={{
-            background:
-              'rgba(0,148,255,0.10)',
-
-            border:
-              '1px solid rgba(0,148,255,0.18)',
-          }}
-        >
-          <TrendingUp
-            className="w-7 h-7"
-            style={{
-              color: '#0094ff',
-            }}
-          />
-        </div>
-
-        <div>
-          <h2
-            className="text-xl font-bold tracking-wider"
-            style={{
-              color: theme.heading,
-            }}
-          >
-            PERFORMANCE
-          </h2>
-
-          <p
-            className="text-sm mt-1"
-            style={{
-              color: theme.muted,
-            }}
-          >
-            Live network performance metrics
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* SIGNAL QUALITY */}
-
-        <DecisionBox
-          icon={Activity}
-          title="Signal Quality"
-          subtitle="RSRP telemetry"
-          accent="#00c853"
-          darkMode={darkMode}
-          rows={[
-            {
-              label: 'RSRP',
-              value:
-                rsrp !== null &&
-                rsrp !== undefined
-                  ? `${rsrp} dBm`
-                  : '—',
-            },
-
-            {
-              label: 'Quality',
-              value: rsrpQuality,
-            },
-
-            {
-              label: 'Link Status',
-              value: getStatus(ueStatus).label,
-
-              color: darkMode
-                ? getStatus(ueStatus).darkColor
-                : getStatus(ueStatus).color,
-            },
-          ]}
-        />
-
-        {/* UE MDT */}
-
-        <DecisionBox
-          icon={Smartphone}
-          title="AI-Native UE MDT Board"
-          subtitle="UE decision matrix"
-          accent="#a78bfa"
-          darkMode={darkMode}
-          rows={[
-            {
-              label: 'Beams',
-              value: ueOnline
-                ? 'Beam sweep active'
-                : 'Idle',
-            },
-
-            {
-              label: 'Stability',
-              value: ueOnline
-                ? 'Stable'
-                : 'Unresolved',
-            },
-
-            {
-              label: 'Channel Characteristics',
-              value: ueOnline
-                ? 'LOS · Low fading'
-                : 'No channel data',
-            },
-
-            {
-              label: 'Dynamic Parameter',
-              value: ueOnline
-                ? 'Adaptive MCS · 16QAM'
-                : '—',
-            },
-          ]}
-        />
-
-        {/* BASE STATION */}
-
-        <DecisionBox
-          icon={Server}
-          title="AI-Native Base Station"
-          subtitle="Data flow decision board"
-          accent="#0094ff"
-          darkMode={darkMode}
-          rows={[
-            {
-              label: 'Interface X (N2/NGAP)',
-              value: interfaceXActive
-                ? 'Active'
-                : 'Inactive',
-
-              color: interfaceXActive
-                ? darkMode
-                  ? '#22c55e'
-                  : '#16a34a'
-                : undefined,
-            },
-
-            {
-              label: 'Interface Y (Uu/RF-SIM)',
-              value: interfaceYActive
-                ? 'Active'
-                : 'Inactive',
-
-              color: interfaceYActive
-                ? darkMode
-                  ? '#22c55e'
-                  : '#16a34a'
-                : undefined,
-            },
-
-            {
-              label: 'Time',
-              value:
-                now.toLocaleTimeString(),
-            },
-
-            {
-              label: 'Coordinates',
-              value:
-                '28.6139° N, 77.2090° E',
-            },
-          ]}
-        />
-      </div>
-    </div>
-
-    {/* =================================================
-        SYSTEM MONITORING
-    ================================================= */}
-
-    <div>
-
-      <div className="flex items-center gap-4 mb-6">
-
-        <div
-          className="w-12 h-12 rounded-2xl flex items-center justify-center"
-          style={{
-            background:
-              'rgba(16,185,129,0.10)',
-
-            border:
-              '1px solid rgba(16,185,129,0.18)',
-          }}
-        >
-          <Activity
-            className="w-7 h-7"
-            style={{
-              color: '#34d399',
-            }}
-          />
-        </div>
-
-        <div>
-          <h2
-            className="text-xl font-bold tracking-wider"
-            style={{
-              color: theme.heading,
-            }}
-          >
-            SYSTEM MONITORING
-          </h2>
-
-          <p
-            className="text-sm mt-1"
-            style={{
-              color: theme.muted,
-            }}
-          >
-            Component health and operational status
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {/* NETWORK HEALTH */}
-
-        <div
-          className="rounded-2xl p-8"
-          style={{
-            background:
-              theme.panelStrong,
-
-            border:
-              `1px solid ${theme.border}`,
-
-            boxShadow: darkMode
-              ? '0 12px 35px rgba(0,0,0,0.12)'
-              : '0 10px 30px rgba(15,23,42,0.05)',
-          }}
-        >
-          <div className="flex items-center justify-between mb-9">
-
-            <div className="flex items-center gap-4">
-
-              <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center"
-                style={{
-                  background:
-                    'rgba(16,185,129,0.10)',
-
-                  border:
-                    '1px solid rgba(16,185,129,0.18)',
-                }}
-              >
-                <Activity
-                  className="w-7 h-7"
-                  style={{
-                    color: '#34d399',
-                  }}
-                />
-              </div>
-
-              <span
-                className="text-lg font-bold tracking-wider"
-                style={{
-                  color: theme.heading,
-                }}
-              >
-                NETWORK HEALTH
+            <div>
+              <h2 className="text-[15px] tracking-tight font-semibold text-slate-900 dark:text-white transition-colors">
+                Network Topology
+              </h2>
+              <p className="text-[11.5px] text-slate-500 dark:text-slate-400 font-mono font-semibold transition-colors">Loopback / RF-SIM mode</p>
+            </div>
+            <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors">
+              <span className="relative flex h-1.5 w-1.5">
+                {anyOnline && <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-500"></span>}
+                <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${anyOnline ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-slate-400'}`}></span>
+              </span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono transition-colors">
+                {anyOnline ? 'System Active' : 'All Systems Offline'}
               </span>
             </div>
-
-            <span
-              className="text-sm font-mono"
-              style={{
-                color: theme.muted,
-              }}
-            >
-              LIVE STATUS
-            </span>
           </div>
 
-          <div className="space-y-8">
-
-            <HealthRow
-              label="6G Core (Developing)"
+          {/* Topology diagram – controls sit beneath each node */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-3 flex-wrap py-4 relative z-10">
+            {/* Core */}
+            <TopologyNode
+              icon={Server}
+              label="HNNOIX Core"
+              subtitle="127.0.0.5:38412"
               status={coreStatus}
-              color="#fb923c"
-              darkMode={darkMode}
+              accentColor="#fb923c"
+              glowColor="rgba(251,146,60,0.12)"
+              nodeKey="core"
+              onAction={handleAction}
+              showControls={true}
             />
 
-            <HealthRow
-              label="Base Station Radio"
+            <div className="rotate-90 sm:rotate-0 my-2 sm:my-0"><FlowLink label="N2 / NGAP" color="#fb923c" /></div>
+
+            {/* gNB */}
+            <TopologyNode
+              icon={Radio}
+              label="HNNOIX gNB"
+              subtitle="NR-SOFTMODEM"
               status={gnbStatus}
-              color="#0094ff"
-              darkMode={darkMode}
+              accentColor="#0094ff"
+              glowColor="rgba(0,148,255,0.12)"
+              nodeKey="gnb"
+              onAction={handleAction}
+              showControls={true}
             />
 
-            <HealthRow
-              label="UE Simulator"
+            <div className="rotate-90 sm:rotate-0 my-2 sm:my-0"><FlowLink label="Uu / RF-SIM" color="#0094ff" /></div>
+
+            {/* nrUE */}
+            <TopologyNode
+              icon={Smartphone}
+              label="nrUE Handset"
+              subtitle="IMSI 999700000000001"
               status={ueStatus}
-              color="#a78bfa"
-              darkMode={darkMode}
+              accentColor="#a78bfa"
+              glowColor="rgba(167,139,250,0.12)"
+              nodeKey="ue"
+              onAction={handleAction}
+              showControls={true}
             />
-
           </div>
         </div>
 
-        {/* SYSTEM COMPONENTS */}
-
-        <SystemStatus
-          coreStatus={coreStatus}
-          gnbStatus={gnbStatus}
-          ueStatus={ueStatus}
-          darkMode={darkMode}
-        />
-      </div>
-    </div>
-
-    {/* =================================================
-        FOOTER
-    ================================================= */}
-
-    <div
-      className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 px-1 pt-3"
-    >
-      <div className="flex items-center gap-4">
-
-        {allOnline ? (
-          <CheckCircle2
-            className="w-7 h-7"
-            style={{
-              color: '#22c55e',
-            }}
-          />
-        ) : (
-          <AlertCircle
-            className="w-7 h-7"
-            style={{
-              color: theme.muted,
-            }}
-          />
-        )}
-
-        <span
-          className="text-sm"
-          style={{
-            color: theme.muted,
-          }}
-        >
-          {allOnline
-            ? 'All network components are operational'
-            : anyOnline
-              ? 'Some network components are active'
-              : 'Network is currently in standby'}
-        </span>
+        {/* ── KPI Cards ──────────────────────── */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {kpis.map(kpi => <KpiCard key={kpi.label} {...kpi} />)}
+        </div>
       </div>
 
-      <span
-        className="text-sm font-mono"
-        style={{
-          color: theme.muted,
-        }}
+      {/* ── Edge tab toggle for Connection Status ── */}
+      <button
+        onClick={() => setConnPanelOpen(true)}
+        className="fixed right-0 top-1/2 -translate-y-1/2 flex items-center justify-center px-1.5 py-3
+                   rounded-l-lg
+                   bg-white/90 dark:bg-slate-900/90 backdrop-blur-md
+                   border border-r-0 border-slate-200 dark:border-slate-800
+                   shadow-[-2px_0_12px_rgba(0,0,0,0.06)] dark:shadow-xl
+                   hover:shadow-[-4px_0_20px_rgba(124,106,255,0.15)] hover:border-violet-300 dark:hover:border-violet-700
+                   transition-all duration-200 hover:px-2.5 group"
+        style={{ zIndex: 50 }}
+        title="Open Connection Status"
       >
-        6G (Developing) • NETWORK OPERATIONS
-      </span>
+        <Activity className="w-4 h-4 text-violet-500 group-hover:text-violet-600 transition-colors" />
+      </button>
+
+      {/* ── Connection Status overlay panel ── */}
+      <ConnectionStatusPanel open={connPanelOpen} onClose={() => setConnPanelOpen(false)} />
     </div>
   </div>
 </div>
@@ -1968,3 +1601,4 @@ color: theme.text,
 
 )
 }
+

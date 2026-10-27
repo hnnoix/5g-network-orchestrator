@@ -1,4 +1,6 @@
 const { uePath, amfPath, gnbPath, binaryPath } = require("../config/path");
+const chalk = require("chalk")
+const stripAnsi =  require("strip-ansi");
 const { run } = require("./commandRunner");
 const path = require('path');
 const websocketManager = require('../src/websocket/websocketManager')
@@ -31,6 +33,7 @@ async function startGNB() {
 			"--rfsim",
 			"--gNBs.[0].min_rxtxtime",
 			"3",
+			"--log_config.ASN1_debug"
 		],
 
 	);
@@ -45,8 +48,9 @@ async function startGNB() {
 	});
 
 	child.stdout.on("data", (data) => {
-		const text = data.toString();
-		console.log("GNB STDOUT: ", text)
+		// const text = data.toString();
+		const text = stripAnsi(data.toString());
+		console.log(chalk.yellowBright("GNB STDOUT: ", text))
 
 		websocketManager.broadcast({
 			type: "log",
@@ -57,8 +61,8 @@ async function startGNB() {
 	});
 
 	child.stderr.on("data", (data) => {
-
-		console.log("GNB STDERR: ", data.toString())
+		const msg = stripAnsi(data.toString());
+		console.log(chalk.yellowBright("GNB STDERR: ", msg))
 
 		websocketManager.broadcast({
 			type: "log",
@@ -70,7 +74,7 @@ async function startGNB() {
 
 	child.on("close", (code) => {
 
-		console.log(`GNB exited with code ${code}`);
+		console.log(chalk.yellowBright(`GNB exited with code ${code}`));
 
 		processes.gnb = null;
 		status.gnb = "stopped";
@@ -160,6 +164,7 @@ async function startUE() {
 			"--ssb", "516",
 			"-r", "106",
 			"--rfsim",
+			"--log_config.ASN1_debug"
 		],
 	);
 
@@ -173,8 +178,8 @@ async function startUE() {
 	});
 
 	child.stdout.on("data", (data) => {
-
-		// console.log("UE STDOUT: ", data.toString())
+		const msg = stripAnsi(data.toString());
+		console.log(chalk.yellowBright("UE STDOUT: ", msg))
 
 		websocketManager.broadcast({
 			type: "log",
@@ -187,7 +192,7 @@ async function startUE() {
 
 	child.stderr.on("data", (data) => {
 
-		console.log("UE STDERR: ", data.toString())
+		console.log(chalk.yellowBright("UE STDERR: ", data.toString()))
 
 		websocketManager.broadcast({
 			type: "log",
@@ -199,7 +204,7 @@ async function startUE() {
 
 	child.on("close", (code) => {
 
-		console.log(`UE exited with code ${code}`);
+		console.log(chalk.yellowBright(`UE exited with code ${code}`));
 
 		processes.ue = null;
 		status.ue = "stopped";
@@ -214,7 +219,7 @@ async function startUE() {
 
 	child.on("error", (err) => {
 
-		console.error("UE ERR:" ,err.message);
+		console.error("UE ERR:", err.message);
 
 		processes.ue = null;
 		status.ue = "stopped";
